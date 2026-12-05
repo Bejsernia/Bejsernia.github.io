@@ -1,24 +1,54 @@
-<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Sat, 05 Dec 2026 12:41:00 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>用 Oracle Cloud 大阪 VPS 部署 Tailscale Peer Relay</title><link>https://bejsernia.github.io/posts/tailscale-peer-relay/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale-peer-relay/</guid><pubDate>Sat, 05 Dec 2026 12:01:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我有几台 Windows、Android 和 NAS 设备在同一个 Tailscale tailnet。部分设备间的连接只能中继，想试试看大阪的 Oracle Cloud VPS 能否提供一个替代路径。最后用的是 &lt;strong>Peer Relay&lt;/strong>，VPS 通过一个独立的 UDP 端口转发 tailnet 内的连接。下文的公网 IP、子网、设备地址及账号均为示例。&lt;/p>
+<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Sun, 06 Dec 2026 00:44:47 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>用 Oracle Cloud 大阪 VPS 部署 Tailscale Peer Relay</title><link>https://bejsernia.github.io/posts/tailscale-peer-relay/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale-peer-relay/</guid><pubDate>Sat, 05 Dec 2026 12:01:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我有几台 Windows、Android 和 NAS 设备在同一个 Tailscale tailnet。部分设备间的连接只能中继，想试试看大阪的 Oracle Cloud VPS 能否提供一个替代路径。最后用的是 &lt;strong>Peer Relay&lt;/strong>，VPS 通过一个独立的 UDP 端口转发 tailnet 内的连接。下文的公网 IP、子网、设备地址及账号均为示例。&lt;/p>
 &lt;h2 id="为什么选-peer-relay">为什么选 Peer Relay&lt;/h2>
 &lt;p>设备间可直连时，Tailscale 会优先直连。直连失败时尝试 tailnet 内可用的 Peer Relay，随后可以回退到官方 DERP。我的 VPS 已把 TCP 443 分配给别的服务，Peer Relay 只需要一个可达的 UDP 端口，域名证书和自定义 DERP Map 都省下了。如果客户端所在网络限制 UDP，官方 DERP 的回退仍有用。参与中继的设备需要 Tailscale &lt;strong>1.86 或更高版本&lt;/strong>。 &lt;a href="https://tailscale.com/docs/features/peer-relay">Tailscale Peer Relay&lt;/a>&lt;/p>
 &lt;h2 id="让-vps-加入同一个-tailnet">让 VPS 加入同一个 tailnet&lt;/h2>
-&lt;p>按 Tailscale 官方 Ubuntu 安装说明安装客户端。在 VPS 执行下面命令，然后用现有 tailnet 的账号打开终端提示的授权页面。我的 VPS 只承担中继，因此没有让它接管系统 DNS 或接收其他设备发布的子网路由。也没有把它配置成出口节点。 &lt;a href="https://tailscale.com/docs/install/linux">Tailscale Linux 安装&lt;/a>&lt;/p>
+&lt;h3 id="1-安装客户端并给-vps-授权">1. 安装客户端并给 VPS 授权&lt;/h3>
+&lt;p>按 Tailscale 官方 Ubuntu 24.04 安装说明添加软件源。如果已经添加，安装只需运行 &lt;code>sudo apt update &amp;amp;&amp;amp; sudo apt install tailscale&lt;/code>。检查 VPS 和参与中继的设备都满足版本要求。能修改 tailnet 策略的账号需要 Owner、Admin 或 Network admin 权限。 &lt;a href="https://tailscale.com/docs/install/linux">Tailscale Linux 安装&lt;/a> · &lt;a href="https://tailscale.com/docs/features/peer-relay#prerequisites">Peer Relay 前置条件&lt;/a>&lt;/p>
 &lt;div class="highlight">&lt;div class="chroma">
 &lt;table class="lntable">&lt;tr>&lt;td class="lntd">
 &lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
 &lt;/span>&lt;span class="lnt">2
 &lt;/span>&lt;span class="lnt">3
-&lt;/span>&lt;span class="lnt">4
 &lt;/span>&lt;/code>&lt;/pre>&lt;/td>
 &lt;td class="lntd">
-&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo tailscale up --hostname&lt;span class="o">=&lt;/span>osaka-peer-relay --accept-dns&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span> --accept-routes&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span>
-sudo tailscale &lt;span class="nb">set&lt;/span> --relay-server-port&lt;span class="o">=&lt;/span>&lt;span class="m">40000&lt;/span> &lt;span class="se">\
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo systemctl &lt;span class="nb">enable&lt;/span> --now tailscaled
+tailscale version
+sudo tailscale up --hostname&lt;span class="o">=&lt;/span>osaka-peer-relay --accept-dns&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span> --accept-routes&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>用现有 tailnet 的账号打开终端显示的设备授权链接，确认加入。回到 VPS 运行 &lt;code>tailscale ip -4&lt;/code>，再到后台 &lt;strong>Machines&lt;/strong> 确认上线。我这台 VPS 只承担中继，保留原来的 DNS 和路由。由于机器已经有独立维护的 iptables 规则，部署时额外用了 &lt;code>--netfilter-mode=off&lt;/code>，由我手工管理防火墙。一般部署可沿用 Tailscale 默认模式。&lt;/p>
+&lt;h3 id="2-启用-peer-relay-并公布公网端点">2. 启用 Peer Relay 并公布公网端点&lt;/h3>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo tailscale &lt;span class="nb">set&lt;/span> --relay-server-port&lt;span class="o">=&lt;/span>&lt;span class="m">40000&lt;/span> &lt;span class="se">\
 &lt;/span>&lt;span class="se">&lt;/span> --relay-server-static-endpoints&lt;span class="o">=&lt;/span>203.0.113.10:40000
 sudo ss -lunp &lt;span class="p">|&lt;/span> grep &lt;span class="s1">&amp;#39;:40000&amp;#39;&lt;/span>
 &lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
-&lt;/div>&lt;p>将示例公网 IP 换成 VPS 的真实公网 IPv4。OCI 实例网卡在系统里看到的地址可能是私网地址，显式公布公网端点可以让外网设备知道该往哪里发包。给实例网卡的 OCI 安全组添加有状态 &lt;strong>UDP 40000&lt;/strong> 入站，再在 Ubuntu 防火墙放行同一端口。我的 Ubuntu 已使用 &lt;code>iptables&lt;/code> 和 &lt;code>netfilter-persistent&lt;/code>，所以保留了原有规则管理方式。 &lt;a href="https://tailscale.com/docs/features/peer-relay#static-endpoints">Peer Relay 静态端点与防火墙要求&lt;/a>&lt;/p>
-&lt;h2 id="配置-tailnet-的中继授权">配置 tailnet 的中继授权&lt;/h2>
+&lt;/div>&lt;p>将示例公网 IP 换成 VPS 的真实公网 IPv4。OCI 实例网卡在系统里看到的地址可能是私网地址，显式公布公网端点可以让外网设备知道该往哪里发包。 &lt;a href="https://tailscale.com/docs/features/peer-relay#static-endpoints">Peer Relay 静态端点与防火墙要求&lt;/a>&lt;/p>
+&lt;ol>
+&lt;li>OCI 进入 &lt;strong>Networking → Virtual Cloud Networks → 实例所在 VCN → Network Security Groups&lt;/strong>，打开主网卡已绑定的安全组。新增 &lt;strong>Ingress&lt;/strong>，保持 &lt;strong>Stateful&lt;/strong>，协议选 &lt;strong>UDP&lt;/strong>，目标端口填 &lt;code>40000&lt;/code>。源端口留空。设备公网出口常变时，可以用来源 &lt;code>0.0.0.0/0&lt;/code>，中继使用权限仍由 tailnet grant 控制。&lt;/li>
+&lt;li>Ubuntu 用 &lt;code>sudo iptables -S INPUT&lt;/code> 检查现有规则。下例适用于已使用 &lt;code>iptables&lt;/code> 和 &lt;code>netfilter-persistent&lt;/code> 的系统。新增规则要排在默认拒绝规则之前。&lt;/li>
+&lt;li>确认 &lt;code>ss&lt;/code> 显示 &lt;code>tailscaled&lt;/code> 在监听。外部连通性可通过 &lt;code>sudo iptables -L INPUT -n -v -x&lt;/code> 的 UDP 40000 收包计数辅助检查。TCP 端口探测不会验证这条 UDP 规则。&lt;/li>
+&lt;/ol>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo iptables -C INPUT -p udp --dport &lt;span class="m">40000&lt;/span> -j ACCEPT 2&amp;gt;/dev/null &lt;span class="o">||&lt;/span>
+sudo iptables -I INPUT &lt;span class="m">1&lt;/span> -p udp --dport &lt;span class="m">40000&lt;/span> -j ACCEPT
+sudo netfilter-persistent save
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h2 id="配置-tailnet-的中继授权">配置 tailnet 的中继授权&lt;/h2>
 &lt;p>在 Tailscale 管理后台的 &lt;strong>Access controls → JSON editor&lt;/strong> 中，给已有的策略追加标签所有者和中继 grant，然后在 &lt;strong>Machines&lt;/strong> 给 VPS 添加 &lt;code>tag:peer-relay&lt;/code>。下面是两段配置的最小示例，合并到现有的 &lt;code>tagOwners&lt;/code> 和 &lt;code>grants&lt;/code>，保留原有规则。示例将使用范围限定为一个账号所拥有的设备。&lt;/p>
 &lt;div class="highlight">&lt;div class="chroma">
 &lt;table class="lntable">&lt;tr>&lt;td class="lntd">
@@ -55,6 +85,7 @@ sudo ss -lunp &lt;span class="p">|&lt;/span> grep &lt;span class="s1">&amp;#39;:
 &lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
 &lt;/div>&lt;p>我这次复用了 tailnet 里已有的 &lt;code>tag:peer-relay&lt;/code> 规则，并明确授权同一 tailnet 内所有设备使用。给机器加标签时，Tailscale 会将设备从个人拥有改为标签拥有。若有多人共用 tailnet，建议按需要限定来源设备。中继 grant 授予的是使用该中继的能力，设备之间能访问哪些服务仍由原来的访问规则决定。 &lt;a href="https://tailscale.com/docs/features/peer-relay#step-2-create-a-peer-relay-policy">Tailscale 中继授权说明&lt;/a>&lt;/p>
+&lt;p>具体顺序是先在 &lt;strong>Access controls → JSON editor&lt;/strong> 保存配置，再到 &lt;strong>Machines → 大阪节点右侧菜单 → Convert to tagged machine&lt;/strong>，选择 &lt;code>tag:peer-relay&lt;/code> 并保存。我的后台已经有这个标签和相关授权，所以只需给新 VPS 加标签。完成后在 &lt;strong>Machines&lt;/strong> 的同一行核对 &lt;strong>Peer Relay&lt;/strong> 和 &lt;code>tag:peer-relay&lt;/code>。只有 &lt;strong>Peer Relay&lt;/strong> 标记时，还应单独检查 grant 是否匹配这台 VPS。&lt;/p>
 &lt;h2 id="验证连接有没有真的经过大阪">验证连接有没有真的经过大阪&lt;/h2>
 &lt;p>从一台已经加入 tailnet 的设备，向另一台在线设备发起几次 Tailscale ping：&lt;/p>
 &lt;div class="highlight">&lt;div class="chroma">
@@ -68,11 +99,68 @@ tailscale status
 &lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
 &lt;/div>&lt;p>看到 &lt;code>via peer-relay(…:40000:…)&lt;/code> 才说明这次数据确实经过大阪。实测一组设备先经官方 DERP，再经大阪，最后建立了直连。另一组设备持续经过大阪，延迟约 &lt;strong>310–399 ms&lt;/strong>。分段测试时，Windows 到大阪约 &lt;strong>110–122 ms&lt;/strong>，大阪到手机约 &lt;strong>207–269 ms&lt;/strong>。两段相加与端到端的观测接近。换成自管中继之后，往返延迟还是取决于两段链路。&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>测试输出&lt;/th>
+&lt;th>含义&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>&lt;code>via DERP(tok)&lt;/code>&lt;/td>
+&lt;td>本次响应走东京官方 DERP&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>via peer-relay(203.0.113.10:40000:vni:…)&lt;/code>&lt;/td>
+&lt;td>本次响应实际经过 VPS 的 UDP 中继&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>&lt;code>via &amp;lt;对端地址&amp;gt;:&amp;lt;端口&amp;gt;&lt;/code> 且状态为 &lt;code>direct&lt;/code>&lt;/td>
+&lt;td>两端完成直连&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>一直超时&lt;/td>
+&lt;td>先确认两端在线、位于同一 tailnet，且访问策略允许互访&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>选两台实际需要互联的设备测试，目标可以是 NAS 或手机的 Tailscale 地址。开始几次 ping 可能先走 DERP，也可能很快从中继切换到直连。如果始终只走 DERP，按顺序核对两端版本、标签和 grant、VPS 监听、OCI 和 Ubuntu 的入站规则，以及客户端网络能否发出 UDP。&lt;/p>
+&lt;p>测延迟时，可以从 VPS 分别 ping Windows 和手机，再和 Windows 到手机的实测比较。我的手机侧链路明显比 Windows 侧慢，当时 VPS 没有明显的资源压力。让手机换成 Wi-Fi 或移动数据各测一次，可以进一步缩小问题范围。&lt;/p>
 &lt;h2 id="访问-nas-的局域网-ip-还需要子网路由">访问 NAS 的局域网 IP 还需要子网路由&lt;/h2>
 &lt;p>如果要用 &lt;code>192.168.50.223&lt;/code> 这类 NAS 局域网地址，留在 NAS 所在网络的 Tailscale 子网路由器需要发布 &lt;code>192.168.50.0/24&lt;/code>，并在后台批准该路由。大阪 Peer Relay 转发的是设备之间的 Tailscale 连接，子网路由器才负责把流量送到 NAS。Android 和 Windows 通常会自动接收获批的子网路由，手机作为访问方无需自己发布 NAS 所在网段。 &lt;a href="https://tailscale.com/docs/features/subnet-routers">Tailscale 子网路由&lt;/a>&lt;/p>
-&lt;p>Windows 能访问而手机不能时，先让两端使用完全相同的地址和端口。手机可以暂时关 Wi‑Fi，用移动数据保留 Tailscale 再试。如果换网络就恢复，检查 Wi‑Fi 的网段是否和 NAS 网段重叠。如果仍失败，再检查浏览器或 NAS App 是否被 Android 的 Tailscale 应用分流排除。&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/tailscale/">Tailscale</category><category domain="https://bejsernia.github.io/tags/peer-relay/">Peer Relay</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/nas/">NAS</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Oracle Cloud 大阪 A1 实战：WSL 自动申请与 Ubuntu 部署</title><link>https://bejsernia.github.io/posts/oracle-cloud-a1/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/oracle-cloud-a1/</guid><pubDate>Sat, 05 Dec 2026 12:00:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>这次我用 Windows 上的 Ubuntu WSL 定时申请 OCI 大阪区的 Ampere A1 实例。最终成功创建的配置是 &lt;strong>2 OCPU、12 GB 内存、50 GB 启动盘&lt;/strong>，镜像选 Ubuntu 24.04 LTS Minimal ARM64。后续给 3x-ui 配置了域名 HTTPS，并用 OCI 网卡安全组和 Ubuntu 防火墙分别管理入口。文中的 IP、域名和用户名均为示例。&lt;/p>
+&lt;ol>
+&lt;li>
+&lt;p>选一台 NAS 局域网内常开的设备作为子网路由器。先从那台设备确认 NAS 的地址和服务端口可达。Linux 子网路由器需要启用 IP 转发。 &lt;a href="https://tailscale.com/docs/features/subnet-routers/how-to/setup">配置子网路由器&lt;/a>&lt;/p>
+&lt;/li>
+&lt;li>
+&lt;p>在这台&lt;strong>局域网设备&lt;/strong>发布网段。下面的命令适用于只发布这段的情况。如果已经发布了其他网段，修改时把旧网段一起保留在逗号分隔的列表里。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo tailscale &lt;span class="nb">set&lt;/span> --advertise-routes&lt;span class="o">=&lt;/span>192.168.50.0/24
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;/li>
+&lt;li>
+&lt;p>到后台 &lt;strong>Machines → 子网路由器 → Edit route settings&lt;/strong>，批准该子网路由。如果 tailnet 有访问控制限制，确认手机所属的设备可以访问这个地址范围。&lt;/p>
+&lt;/li>
+&lt;li>
+&lt;p>在 Windows PowerShell 用 &lt;code>Find-NetRoute -RemoteIPAddress 192.168.50.223&lt;/code> 查看选中的接口。如果显示 &lt;code>Tailscale&lt;/code> 和对应的网段，就确认 Windows 经过了子网路由器。手机端再用同一个地址、协议和端口复测。&lt;/p>
+&lt;/li>
+&lt;/ol>
+&lt;p>Windows 能访问而手机不能时，先让两端使用完全相同的地址和端口。手机可以暂时关 Wi‑Fi，用移动数据保留 Tailscale 再试。如果换网络就恢复，检查 Wi‑Fi 的网段是否和 NAS 网段重叠。如果仍失败，再检查浏览器或 NAS App 是否被 Android 的 Tailscale 应用分流排除。&lt;/p>
+&lt;h2 id="停用中继">停用中继&lt;/h2>
+&lt;p>在 VPS 执行 &lt;code>sudo tailscale set --relay-server-port=&amp;quot;&amp;quot;&lt;/code>，用 &lt;code>ss&lt;/code> 确认 UDP 40000 停止监听，再撤销 OCI 和 Ubuntu 两边针对此端口的放行规则。如果标签专用于这台机器，也可以在后台清理标签和过期 grant。 &lt;a href="https://tailscale.com/docs/features/peer-relay#disable-peer-relay">停用 Peer Relay&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/tailscale/">Tailscale</category><category domain="https://bejsernia.github.io/tags/peer-relay/">Peer Relay</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/nas/">NAS</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Oracle Cloud 大阪 A1 实战：WSL 自动申请与 Ubuntu 部署</title><link>https://bejsernia.github.io/posts/oracle-cloud-a1/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/oracle-cloud-a1/</guid><pubDate>Sat, 05 Dec 2026 12:00:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>这次我用 Windows 上的 Ubuntu WSL 定时申请 OCI 大阪区的 Ampere A1 实例。最终成功创建的配置是 &lt;strong>2 OCPU、12 GB 内存、50 GB 启动盘&lt;/strong>，镜像选 Ubuntu 24.04 LTS Minimal ARM64。后续给 3x-ui 配置了域名 HTTPS，并用 OCI 网卡安全组和 Ubuntu 防火墙分别管理入口。文中的 IP、域名和用户名均为示例。&lt;/p>
 &lt;h2 id="在-wsl-准备-oci-cli">在 WSL 准备 OCI CLI&lt;/h2>
-&lt;p>用 OCI 控制台生成 API 签名密钥，将控制台生成的配置保存为 WSL 的 &lt;code>~/.oci/config&lt;/code>，把 &lt;code>key_file&lt;/code> 指向 WSL 内的私钥。配置文件和私钥设为仅自己可读写，例如 &lt;code>chmod 600 ~/.oci/config ~/.oci/oci_api_key.pem&lt;/code>。另备一对实例登录用的 SSH 密钥，创建实例时只上传 SSH 公钥。&lt;/p>
+&lt;ol>
+&lt;li>在 Windows PowerShell 运行 &lt;code>wsl --list --verbose&lt;/code>，确认准备用哪一个发行版。这次使用的是 &lt;code>Ubuntu-22.04&lt;/code>，下面的 Linux 命令都在这个发行版里运行。&lt;/li>
+&lt;li>在 OCI 控制台打开自己的用户资料，进入 &lt;strong>API keys → Add API key&lt;/strong>，下载 API 签名私钥。将配置预览保存为 WSL 的 &lt;code>~/.oci/config&lt;/code>。预览里的 &lt;code>user&lt;/code>、&lt;code>tenancy&lt;/code>、&lt;code>fingerprint&lt;/code> 和 &lt;code>region&lt;/code> 原样保留，&lt;code>key_file&lt;/code> 改成 WSL 内的私钥绝对路径。&lt;/li>
+&lt;li>用 &lt;code>chmod 700 ~/.oci&lt;/code> 和 &lt;code>chmod 600 ~/.oci/config ~/.oci/oci_api_key.pem&lt;/code> 设置权限。用 &lt;code>openssl pkey -in ~/.oci/oci_api_key.pem -pubout -outform DER | openssl md5 -c&lt;/code> 核对指纹，输出应与配置预览一致。&lt;/li>
+&lt;li>准备实例登录用的 SSH 密钥。如果 WSL 已有可用密钥对，可以复用，也可以用 &lt;code>ssh-keygen -t ed25519&lt;/code> 生成一对。申请实例时提供的是 SSH 公钥，OCI API 签名私钥和 SSH 登录私钥分别留在原处。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/API/Concepts/apisigningkey.htm">Oracle API 签名密钥说明&lt;/a>&lt;/li>
+&lt;/ol>
 &lt;p>我把 OCI CLI 安装在独立的 Python 虚拟环境里。Ubuntu 22.04 缺少 &lt;code>venv&lt;/code> 支持时，先装发行版的 &lt;code>python3-venv&lt;/code>。鉴权通过后，用只读查询核对主区域、可用域、现有实例和公网子网，再开始申请。&lt;/p>
 &lt;div class="highlight">&lt;div class="chroma">
 &lt;table class="lntable">&lt;tr>&lt;td class="lntd">
@@ -86,15 +174,164 @@ tailscale status
 ~/ocicli/bin/oci iam region-subscription list --output table
 &lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
 &lt;/div>
+&lt;/div>&lt;p>先读列表再决定参数。下面的 &lt;code>COMPARTMENT&lt;/code> 是要创建实例的区间 OCID，默认根区间可以用 tenancy OCID。若列表里同时有公有、私有子网，手工指定已有的公网子网。要通过公网 SSH，还应确认该子网允许分配公网 IP，并有通往 Internet Gateway 的路由。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;span class="lnt">6
+&lt;/span>&lt;span class="lnt">7
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="nv">OCI&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$HOME&lt;/span>&lt;span class="s2">/ocicli/bin/oci&amp;#34;&lt;/span>
+&lt;span class="nv">COMPARTMENT&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;&amp;lt;区间 OCID&amp;gt;&amp;#39;&lt;/span>
+&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$OCI&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> iam availability-domain list --compartment-id &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$COMPARTMENT&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --output table
+&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$OCI&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> network subnet list --compartment-id &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$COMPARTMENT&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --all &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --query &lt;span class="s1">&amp;#39;data[].{name:&amp;#34;display-name&amp;#34;,id:id,private:&amp;#34;prohibit-public-ip-on-vnic&amp;#34;}&amp;#39;&lt;/span>
+&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$OCI&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> compute instance list --compartment-id &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$COMPARTMENT&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --all &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --query &lt;span class="s1">&amp;#39;data[].{name:&amp;#34;display-name&amp;#34;,shape:shape,state:&amp;#34;lifecycle-state&amp;#34;}&amp;#39;&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
 &lt;/div>&lt;p>Always Free A1 需要在账号的主区域申请。按 Oracle 文档，A1 免费用量为每月合计 &lt;strong>1,500 OCPU 小时、9,000 GB 小时&lt;/strong>，相当于一台 &lt;strong>2 OCPU、12 GB&lt;/strong> 实例持续运行。A1 上 1 OCPU 对应 1 个 ARM 核心，也就是 1 个 vCPU。启动盘计入账号的 Always Free 块存储额度。按量付费账号还要留意账号内其他资源与出站用量。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Always Free 额度&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Compute/References/computeshapes.htm">OCI 实例规格&lt;/a>&lt;/p>
 &lt;h2 id="给申请脚本加上停机条件">给申请脚本加上停机条件&lt;/h2>
 &lt;p>我使用了 &lt;code>oracle-cloud-a1-grab&lt;/code> 的轮询脚本。部署时检查了两处实现：仓库版本的 &lt;code>DRY_RUN=1&lt;/code> 实际会调用 &lt;code>oci compute instance launch&lt;/code>，一键安装器还会停用部分宿主机定时器。我单独安装 OCI CLI，并将本地脚本的预检改为只读。 &lt;a href="https://github.com/FBX-Dev/oracle-cloud-a1-grab">仓库源码&lt;/a>&lt;/p>
-&lt;p>每轮间隔约 &lt;strong>15 分钟&lt;/strong>。收到 &lt;code>Out of host capacity&lt;/code> 就等待下一轮。创建请求超时、结果不明确时停止，先去控制台核对。成功时立即记录实例 ID，后续领取公网 IP 或发送通知失败也不会再次创建。前后试过 1 OCPU / 6 GB 和 2 OCPU / 12 GB，也升级过 Pay As You Go。升级后的首轮仍然容量不足，后来一次正常轮询才创建成功。&lt;/p>
-&lt;p>后台用 Windows 任务计划程序直接启动 WSL 脚本。登录 Windows 后可以自动运行，电脑休眠或关机时轮询暂停。成功后可在 &lt;code>~/a1grab/RESULT.txt&lt;/code> 查看实例 ID、IP 和登录信息。通知改用了 Server 酱 Turbo，仓库的 &lt;code>notify_url&lt;/code> 只请求固定 GET 地址，适合发送提醒。推送接口接受请求与微信实际收到消息是两个检查点。 &lt;a href="https://learn.microsoft.com/en-us/windows/wsl/systemd/">Microsoft WSL systemd 说明&lt;/a> · &lt;a href="https://sct.ftqq.com/docs/">Server 酱文档&lt;/a>&lt;/p>
+&lt;p>把仓库克隆到 WSL 内部后，复制配置模板，填写经过只读核对的区间、子网和 SSH 公钥。以下是本次配置的主要字段。镜像在下一节核对完再填。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">git clone https://github.com/FBX-Dev/oracle-cloud-a1-grab.git ~/a1grab
+&lt;span class="nb">cd&lt;/span> ~/a1grab
+cp config.example.sh config.sh
+chmod &lt;span class="m">600&lt;/span> config.sh
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;span class="lnt">6
+&lt;/span>&lt;span class="lnt">7
+&lt;/span>&lt;span class="lnt">8
+&lt;/span>&lt;span class="lnt">9
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="nv">COMPARTMENT&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;&amp;lt;区间 OCID&amp;gt;&amp;#39;&lt;/span>
+&lt;span class="nv">SUBNET&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;&amp;lt;大阪公网子网 OCID&amp;gt;&amp;#39;&lt;/span>
+&lt;span class="nv">IMAGE&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;&amp;lt;Ubuntu Minimal ARM64 镜像 OCID&amp;gt;&amp;#39;&lt;/span>
+&lt;span class="nv">OCPUS&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">2&lt;/span>
+&lt;span class="nv">MEMGB&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">12&lt;/span>
+&lt;span class="nv">INTERVAL&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">900&lt;/span>
+&lt;span class="nv">JITTER&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">0&lt;/span>
+&lt;span class="nv">REST_PCT&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">0&lt;/span>
+&lt;span class="nv">SSH_PUBKEY_FILE&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$HOME&lt;/span>&lt;span class="s2">/.ssh/id_rsa.pub&amp;#34;&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>我在本地副本加了三层检查。进入申请循环前用 &lt;code>flock&lt;/code> 保证只有一个进程。发出创建请求前写 &lt;code>LAUNCH_PENDING&lt;/code>，遇到明确的容量不足才清除并继续等待。拿到实例 OCID 后立即写 &lt;code>SUCCESS&lt;/code>，再查公网 IP。脚本在请求超时后会停在待确认状态，需要去控制台核对实例和启动盘，再决定是否恢复。改配置时先停止任务，确认没有待确认请求，等到下一次允许提交的时间再重新启动。&lt;/p>
+&lt;p>前后试过 1 OCPU / 6 GB 和 2 OCPU / 12 GB，也升级过 Pay As You Go。升级后的首轮仍然容量不足，后来一次正常轮询才创建成功。账号升级和更换规格都只是这次实际经历，单凭这组记录无法量化它们对容量的影响。&lt;/p>
+&lt;h3 id="windows-后台运行和通知">Windows 后台运行和通知&lt;/h3>
+&lt;p>在 &lt;strong>任务计划程序 → 创建任务&lt;/strong> 中，触发器选择当前用户登录时，操作选择启动 &lt;code>wsl.exe&lt;/code>，参数填 &lt;code>-d Ubuntu-22.04 --exec bash /home/clouduser/a1grab/grab.sh&lt;/code>。路径和 Linux 用户名按实际替换。设置中将重复实例策略设为「不启动新实例」，并取消默认执行时长限制。电脑休眠或关机时轮询暂停。只启用 WSL 内的 systemd 服务无法保证发行版持续在运行。 &lt;a href="https://learn.microsoft.com/en-us/windows/wsl/systemd/">Microsoft WSL systemd 说明&lt;/a>&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="n">wsl&lt;/span> &lt;span class="n">-d&lt;/span> &lt;span class="n">Ubuntu&lt;/span>&lt;span class="p">-&lt;/span>&lt;span class="n">22&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">04&lt;/span> &lt;span class="p">--&lt;/span> &lt;span class="n">tail&lt;/span> &lt;span class="o">-f&lt;/span> &lt;span class="p">/&lt;/span>&lt;span class="n">home&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">clouduser&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">a1grab&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">grab&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">log&lt;/span>
+&lt;span class="n">wsl&lt;/span> &lt;span class="n">-d&lt;/span> &lt;span class="n">Ubuntu&lt;/span>&lt;span class="p">-&lt;/span>&lt;span class="n">22&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">04&lt;/span> &lt;span class="p">--&lt;/span> &lt;span class="nb">cat &lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">home&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">clouduser&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">a1grab&lt;/span>&lt;span class="p">/&lt;/span>&lt;span class="n">RESULT&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">txt&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>通知可以单独测试。在 Server 酱 Turbo 获取 SendKey 后，把带固定标题的地址保存为 &lt;code>~/a1grab/notify_url&lt;/code>，文件权限设为 &lt;code>600&lt;/code>。示例格式为 &lt;code>https://sctapi.ftqq.com/你的SENDKEY.send?title=OCI+A1+Update&lt;/code>。脚本优先检查 &lt;code>pushplus_token&lt;/code>，切换渠道时把之前的非空配置移开。PushPlus 发送方未实名时，官方接口返回 &lt;code>905&lt;/code>。在 WSL 运行 &lt;code>~/a1grab/notify.sh '测试' 'OCI 状态提醒'&lt;/code> 后，再看微信是否实际收到消息。仓库的通用 &lt;code>notify_url&lt;/code> 直接请求固定地址，因此每次通知正文相同，实例详情仍以 &lt;code>RESULT.txt&lt;/code> 为准。 &lt;a href="https://sct.ftqq.com/docs/">Server 酱文档&lt;/a> · &lt;a href="https://www.pushplus.plus/doc/guide/code.html">PushPlus 返回码&lt;/a>&lt;/p>
 &lt;h2 id="固定-arm-镜像与-ssh-用户">固定 ARM 镜像与 SSH 用户&lt;/h2>
 &lt;p>从 OCI 镜像目录选定大阪区的 &lt;code>Canonical-Ubuntu-24.04-Minimal-aarch64&lt;/code>，用镜像 OCID 固定具体版本，并通过 OCI API 检查与 &lt;code>VM.Standard.A1.Flex&lt;/code> 的兼容性。Ubuntu 平台镜像的默认用户是 &lt;code>ubuntu&lt;/code>。如果想用自己的名字，给创建请求加 &lt;code>--user-data-file&lt;/code>，用 cloud-init 创建用户并写入公钥。单改脚本里打印登录命令的用户名，不会在实例里创建账号。 &lt;a href="https://docs.oracle.com/en-us/iaas/images/ubuntu-2404/">OCI Ubuntu 镜像目录&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/compute/instance/launch.html">OCI LaunchInstance CLI&lt;/a>&lt;/p>
-&lt;p>实例创建后，我先从 WSL 登录确认 cloud-init 完成，再把 Windows 的 &lt;code>id_rsa.pub&lt;/code> 追加到该用户的 &lt;code>~/.ssh/authorized_keys&lt;/code>，从 PowerShell 验证原生 SSH。这样两个环境各用各自的私钥。&lt;/p>
 &lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="nv">IMAGE&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="s1">&amp;#39;&amp;lt;大阪镜像 OCID&amp;gt;&amp;#39;&lt;/span>
+&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$OCI&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> compute image get --image-id &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$IMAGE&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --query &lt;span class="s1">&amp;#39;data.{name:&amp;#34;display-name&amp;#34;,state:&amp;#34;lifecycle-state&amp;#34;}&amp;#39;&lt;/span>
+&lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$OCI&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> compute image-shape-compatibility-entry get &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --image-id &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$IMAGE&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --shape-name VM.Standard.A1.Flex
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>本地调整后的脚本在创建请求里明确传入 &lt;code>--boot-volume-size-in-gbs 50&lt;/code>，并把下面这类 cloud-config 文件通过 &lt;code>--user-data-file&lt;/code> 交给 OCI。例子保留 &lt;code>ubuntu&lt;/code> 作为备用登录用户，&lt;code>clouduser&lt;/code> 用已有的 SSH 公钥登录。公钥那一行要替换成实际值。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;span class="lnt">12
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-yaml" data-lang="yaml">&lt;span class="c">#cloud-config&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w">&lt;/span>&lt;span class="nt">ssh_pwauth&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="kc">false&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w">&lt;/span>&lt;span class="nt">disable_root&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="kc">true&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w">&lt;/span>&lt;span class="nt">users&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>- &lt;span class="l">default&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>- &lt;span class="nt">name&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">clouduser&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nt">shell&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="l">/bin/bash&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nt">lock_passwd&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="kc">true&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nt">groups&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="p">[&lt;/span>&lt;span class="l">sudo]&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nt">sudo&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="s2">&amp;#34;ALL=(ALL) NOPASSWD:ALL&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>&lt;span class="nt">ssh_authorized_keys&lt;/span>&lt;span class="p">:&lt;/span>&lt;span class="w">
+&lt;/span>&lt;span class="w"> &lt;/span>- &lt;span class="s2">&amp;#34;&amp;lt;填入一整行 SSH 公钥&amp;gt;&amp;#34;&lt;/span>&lt;span class="w">
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>实例创建后，我先从 WSL 登录确认 cloud-init 完成，再把 Windows 的 &lt;code>id_rsa.pub&lt;/code> 追加到该用户的 &lt;code>~/.ssh/authorized_keys&lt;/code>，从 PowerShell 验证原生 SSH。这样两个环境各用各自的私钥。&lt;/p>
+&lt;p>如果两把公钥不同，可以用已能登录的 WSL 连接添加 Windows 公钥。在 WSL 里通过 &lt;code>/mnt/c/Users/&lt;/code> 读取 Windows 文件，服务器端追加前检查重复。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">tr -d &lt;span class="s1">&amp;#39;\r&amp;#39;&lt;/span> &amp;lt; &lt;span class="s1">&amp;#39;/mnt/c/Users/你的Windows用户名/.ssh/id_rsa.pub&amp;#39;&lt;/span> &lt;span class="p">|&lt;/span>
+ssh -i ~/.ssh/id_rsa clouduser@203.0.113.10 &lt;span class="s1">&amp;#39;
+&lt;/span>&lt;span class="s1"> umask 077
+&lt;/span>&lt;span class="s1"> mkdir -p ~/.ssh
+&lt;/span>&lt;span class="s1"> chmod 700 ~/.ssh
+&lt;/span>&lt;span class="s1"> touch ~/.ssh/authorized_keys
+&lt;/span>&lt;span class="s1"> chmod 600 ~/.ssh/authorized_keys
+&lt;/span>&lt;span class="s1"> IFS= read -r key
+&lt;/span>&lt;span class="s1"> [ -n &amp;#34;$key&amp;#34; ] &amp;amp;&amp;amp; { grep -Fxq -- &amp;#34;$key&amp;#34; ~/.ssh/authorized_keys ||
+&lt;/span>&lt;span class="s1"> printf &amp;#34;\n%s\n&amp;#34; &amp;#34;$key&amp;#34; &amp;gt;&amp;gt; ~/.ssh/authorized_keys; }
+&lt;/span>&lt;span class="s1"> &amp;#39;&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;div class="highlight">&lt;div class="chroma">
 &lt;table class="lntable">&lt;tr>&lt;td class="lntd">
 &lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
 &lt;/span>&lt;/code>&lt;/pre>&lt;/td>
@@ -104,8 +341,116 @@ tailscale status
 &lt;/div>
 &lt;/div>&lt;h2 id="新服务要检查两层防火墙">新服务要检查两层防火墙&lt;/h2>
 &lt;p>这次遇到的情况是，3x-ui 在 VPS 本机能返回 HTTP 200，从公网却打不开。OCI 网卡关联的安全规则和 Ubuntu 的 &lt;code>iptables&lt;/code> 都没有放行面板端口。解决时给网卡挂了专用 NSG，只添加用途明确的入站规则，再在 Ubuntu 把对应规则放到默认拒绝规则之前，并用 &lt;code>netfilter-persistent&lt;/code> 保存。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/manage-nsg-security-rules.htm">OCI NSG 入站规则&lt;/a>&lt;/p>
-&lt;p>域名 A 记录指向实例后，用 acme.sh 通过 TCP 80 的 HTTP-01 验证签发 Let’s Encrypt 证书。3x-ui 的管理面板和订阅服务分别绑定 TLS，面板沿用自己的端口和路径，订阅则用完整的 HTTPS URL。证书续期成功后由 acme.sh 触发 x-ui 重启加载新证书。仅自己管理时，也可以用 SSH 本地端口转发访问面板。 &lt;a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/ssl-certificates.mdx">3x-ui 证书说明&lt;/a> · &lt;a href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt 验证方式&lt;/a>&lt;/p>
-&lt;p>后续排查按这个顺序最省时间：先用 &lt;code>ss -lntup&lt;/code> 确认程序监听的端口和协议，再看 OCI 和 Ubuntu 两层入站规则，最后从外部实测。TCP 连通只证明端口可达，应用握手还要用实际客户端验证。Hysteria 2 使用 UDP，端口跳跃还需要把公网跳跃端口交给服务的实际监听端口。 &lt;a href="https://v2.hysteria.network/docs/advanced/Port-Hopping/">Hysteria 2 端口跳跃说明&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/ubuntu/">Ubuntu</category><category domain="https://bejsernia.github.io/tags/wsl/">WSL</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
+&lt;p>OCI 里进入 &lt;strong>Networking → Virtual Cloud Networks → 选中 VCN → Network Security Groups&lt;/strong>，创建一个服务用 NSG。再从实例详情进入 &lt;strong>Attached VNICs → 主网卡&lt;/strong>，把这个 NSG 挂上去。新增规则时填写 &lt;strong>Ingress、Stateful、来源 CIDR、协议和目标端口&lt;/strong>，源端口留空。管理面板只供自己使用时，可填自己的公网 IPv4 加 &lt;code>/32&lt;/code>，或者直接走 SSH 隧道。确实需要公网访问的服务才用 &lt;code>0.0.0.0/0&lt;/code>。&lt;/p>
+&lt;p>下表把同一类放行操作合并了。端口是本次配置示例，实际以 &lt;code>sudo ss -lntup&lt;/code> 的结果为准。能导入订阅只证明订阅端口可达，节点仍需要各自的入站端口。&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>用途&lt;/th>
+&lt;th>OCI 入站协议和目标端口&lt;/th>
+&lt;th>Ubuntu 处理&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>Let's Encrypt HTTP-01&lt;/td>
+&lt;td>TCP 80&lt;/td>
+&lt;td>放行供签发和续期&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>3x-ui 管理面板&lt;/td>
+&lt;td>TCP 38866&lt;/td>
+&lt;td>需要公网管理时放行，启用 HTTPS&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>3x-ui 订阅&lt;/td>
+&lt;td>TCP 2096&lt;/td>
+&lt;td>供其他设备拉订阅时放行，启用 HTTPS&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>VLESS TCP REALITY&lt;/td>
+&lt;td>TCP 443&lt;/td>
+&lt;td>放行实际监听端口&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Hysteria 2&lt;/td>
+&lt;td>UDP 27747&lt;/td>
+&lt;td>放行实际监听端口&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>Hysteria 2 跳跃范围&lt;/td>
+&lt;td>UDP 44000–45000&lt;/td>
+&lt;td>仅在 Xray 只监听 27747 且已配置跳跃时，将范围转发到 27747&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>Ubuntu 使用 &lt;code>iptables&lt;/code> 时，同一个模板可以处理单端口。运行前用 &lt;code>sudo iptables -S INPUT&lt;/code> 看现有规则。这里以 TCP 订阅端口为例，UDP 服务把 &lt;code>proto&lt;/code> 和 &lt;code>port&lt;/code> 改成对应值。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;span class="lnt">5
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">&lt;span class="nv">proto&lt;/span>&lt;span class="o">=&lt;/span>tcp
+&lt;span class="nv">port&lt;/span>&lt;span class="o">=&lt;/span>&lt;span class="m">2096&lt;/span>
+sudo iptables -C INPUT -p &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$proto&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --dport &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$port&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> -j ACCEPT 2&amp;gt;/dev/null &lt;span class="o">||&lt;/span>
+sudo iptables -I INPUT &lt;span class="m">1&lt;/span> -p &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$proto&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> --dport &lt;span class="s2">&amp;#34;&lt;/span>&lt;span class="nv">$port&lt;/span>&lt;span class="s2">&amp;#34;&lt;/span> -j ACCEPT
+sudo netfilter-persistent save
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>端口跳跃那一行需要额外处理。我先确认网卡和监听：&lt;code>ip -4 route show default&lt;/code> 用来查流量进入的网卡名，&lt;code>sudo ss -lunp&lt;/code> 确认 Xray 仍只监听 UDP &lt;code>27747&lt;/code>。随后在该网卡的 &lt;code>nat/PREROUTING&lt;/code> 增加 UDP 范围重定向。下面的 &lt;code>eth0&lt;/code> 要换成服务器实际网卡，执行前先用 &lt;code>sudo iptables -t nat -S PREROUTING&lt;/code> 检查有无重复或冲突规则。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo iptables -t nat -A PREROUTING -i eth0 -p udp &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --dport 44000:45000 -j REDIRECT --to-ports &lt;span class="m">27747&lt;/span>
+sudo netfilter-persistent save
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>3x-ui 的 HY2 入站保留主端口 &lt;code>27747&lt;/code>，UDP Hop 填 &lt;code>44000-45000&lt;/code>。刷新订阅或重导链接后，在客户端确认跳跃范围字段有值。服务端可用 &lt;code>sudo iptables-save -c&lt;/code> 查看转发和放行规则的计数是否都增加。客户端只填了主端口时仍然可用固定端口。&lt;/p>
+&lt;h3 id="给管理面板和订阅切换到-https">给管理面板和订阅切换到 HTTPS&lt;/h3>
+&lt;p>签发前检查 &lt;code>dig +short A panel.example.com&lt;/code> 指向 VPS，且没有指向别处的 AAAA 记录。两层防火墙放开 TCP 80，&lt;code>sudo ss -lntp&lt;/code> 确认该端口没有其他应用监听。在 &lt;code>x-ui&lt;/code> 菜单进入 &lt;strong>SSL Certificate Management → Get SSL (Domain)&lt;/strong> 签发，或使用已安装的 acme.sh 直接申请。证书签发成功后，在面板设置指定 &lt;code>fullchain.pem&lt;/code> 和 &lt;code>privkey.pem&lt;/code>，也能在订阅设置中单独指定同一组文件。某些版本的 &lt;code>x-ui cert&lt;/code> 会同时设置面板和订阅证书，切换前后要分别检查两个服务。&lt;/p>
+&lt;p>续期保留 TCP 80 供 HTTP-01 验证。我用 acme.sh 的 &lt;code>--install-cert&lt;/code> 把证书安装到固定文件，并通过 &lt;code>--reloadcmd 'systemctl restart x-ui.service'&lt;/code> 在续期后重新加载。仅自己管理时，也可以使用 SSH 本地端口转发来访问面板。 &lt;a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/ssl-certificates.mdx">3x-ui 证书说明&lt;/a> · &lt;a href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt 验证方式&lt;/a>&lt;/p>
+&lt;p>在外部设备运行 &lt;code>curl -I 'https://panel.example.com:38866/面板路径/'&lt;/code>，不要加 &lt;code>-k&lt;/code>，这样同时检查证书信任、域名和 HTTPS 响应。订阅测试要用完整链接，避免把包含客户端标识的订阅 URL 贴进日志或截图。如果面板仍在用 HTTP，浏览器打开 HTTPS 时会直接握手失败。此时先在服务器本机确认监听协议，再看防火墙。&lt;/p>
+&lt;h3 id="服务已运行但客户端打不开">服务已运行但客户端打不开&lt;/h3>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>现象&lt;/th>
+&lt;th>先检查什么&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>VPS 本机访问正常，公网超时&lt;/td>
+&lt;td>先看监听地址，再核查 OCI NSG 和 Ubuntu 防火墙是否都放行正确协议&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>HTTP 可以打开，HTTPS 握手失败&lt;/td>
+&lt;td>核对浏览器协议和该端口实际绑定的证书&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>订阅更新成功，节点连接超时&lt;/td>
+&lt;td>检查节点自己的监听端口、TLS 域名、认证和混淆。TCP 能建立连接只证明端口可达&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>固定 UDP 端口能连，跳跃才失败&lt;/td>
+&lt;td>检查客户端是否导入跳跃范围，以及服务器是否真的收到并重定向这些 UDP 包&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>手机客户端正常，软路由部分网站打不开&lt;/td>
+&lt;td>同一网络下先用固定端口核对内核和导入参数。如果部分网站已显示 VPS 的出口，再看域名分流、DNS 和软路由命中日志&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>验证时，每次只动一个设置。先固定端口测试一次，再打开端口跳跃。看分流时直接访问目标网站，网页检测工具里的单条 &lt;code>Failed to fetch&lt;/code> 还可能是测试请求本身失败。 &lt;a href="https://v2.hysteria.network/docs/advanced/Port-Hopping/">Hysteria 2 端口跳跃说明&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/ubuntu/">Ubuntu</category><category domain="https://bejsernia.github.io/tags/wsl/">WSL</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
 &lt;p>Tailscale的部署非常简单，第一步就是获取一个用于部署的API Key。&lt;/p>
 &lt;p>登录Tailscale官网：访问 &lt;a href="https://tailscale.com/">https://tailscale.com/&lt;/a>&lt;/p>
 &lt;p>创建API Key：登录后，导航至**“Settings”，点击左侧的“Keys”**选项。记得选Reusable，重新构建镜像的时候key不会失效&lt;/p>
