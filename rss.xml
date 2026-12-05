@@ -1,4 +1,111 @@
-<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Thu, 09 Jul 2026 15:20:33 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
+<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Sat, 05 Dec 2026 12:41:00 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>用 Oracle Cloud 大阪 VPS 部署 Tailscale Peer Relay</title><link>https://bejsernia.github.io/posts/tailscale-peer-relay/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale-peer-relay/</guid><pubDate>Sat, 05 Dec 2026 12:01:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我有几台 Windows、Android 和 NAS 设备在同一个 Tailscale tailnet。部分设备间的连接只能中继，想试试看大阪的 Oracle Cloud VPS 能否提供一个替代路径。最后用的是 &lt;strong>Peer Relay&lt;/strong>，VPS 通过一个独立的 UDP 端口转发 tailnet 内的连接。下文的公网 IP、子网、设备地址及账号均为示例。&lt;/p>
+&lt;h2 id="为什么选-peer-relay">为什么选 Peer Relay&lt;/h2>
+&lt;p>设备间可直连时，Tailscale 会优先直连。直连失败时尝试 tailnet 内可用的 Peer Relay，随后可以回退到官方 DERP。我的 VPS 已把 TCP 443 分配给别的服务，Peer Relay 只需要一个可达的 UDP 端口，域名证书和自定义 DERP Map 都省下了。如果客户端所在网络限制 UDP，官方 DERP 的回退仍有用。参与中继的设备需要 Tailscale &lt;strong>1.86 或更高版本&lt;/strong>。 &lt;a href="https://tailscale.com/docs/features/peer-relay">Tailscale Peer Relay&lt;/a>&lt;/p>
+&lt;h2 id="让-vps-加入同一个-tailnet">让 VPS 加入同一个 tailnet&lt;/h2>
+&lt;p>按 Tailscale 官方 Ubuntu 安装说明安装客户端。在 VPS 执行下面命令，然后用现有 tailnet 的账号打开终端提示的授权页面。我的 VPS 只承担中继，因此没有让它接管系统 DNS 或接收其他设备发布的子网路由。也没有把它配置成出口节点。 &lt;a href="https://tailscale.com/docs/install/linux">Tailscale Linux 安装&lt;/a>&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;span class="lnt">4
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">sudo tailscale up --hostname&lt;span class="o">=&lt;/span>osaka-peer-relay --accept-dns&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span> --accept-routes&lt;span class="o">=&lt;/span>&lt;span class="nb">false&lt;/span>
+sudo tailscale &lt;span class="nb">set&lt;/span> --relay-server-port&lt;span class="o">=&lt;/span>&lt;span class="m">40000&lt;/span> &lt;span class="se">\
+&lt;/span>&lt;span class="se">&lt;/span> --relay-server-static-endpoints&lt;span class="o">=&lt;/span>203.0.113.10:40000
+sudo ss -lunp &lt;span class="p">|&lt;/span> grep &lt;span class="s1">&amp;#39;:40000&amp;#39;&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>将示例公网 IP 换成 VPS 的真实公网 IPv4。OCI 实例网卡在系统里看到的地址可能是私网地址，显式公布公网端点可以让外网设备知道该往哪里发包。给实例网卡的 OCI 安全组添加有状态 &lt;strong>UDP 40000&lt;/strong> 入站，再在 Ubuntu 防火墙放行同一端口。我的 Ubuntu 已使用 &lt;code>iptables&lt;/code> 和 &lt;code>netfilter-persistent&lt;/code>，所以保留了原有规则管理方式。 &lt;a href="https://tailscale.com/docs/features/peer-relay#static-endpoints">Peer Relay 静态端点与防火墙要求&lt;/a>&lt;/p>
+&lt;h2 id="配置-tailnet-的中继授权">配置 tailnet 的中继授权&lt;/h2>
+&lt;p>在 Tailscale 管理后台的 &lt;strong>Access controls → JSON editor&lt;/strong> 中，给已有的策略追加标签所有者和中继 grant，然后在 &lt;strong>Machines&lt;/strong> 给 VPS 添加 &lt;code>tag:peer-relay&lt;/code>。下面是两段配置的最小示例，合并到现有的 &lt;code>tagOwners&lt;/code> 和 &lt;code>grants&lt;/code>，保留原有规则。示例将使用范围限定为一个账号所拥有的设备。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt"> 1
+&lt;/span>&lt;span class="lnt"> 2
+&lt;/span>&lt;span class="lnt"> 3
+&lt;/span>&lt;span class="lnt"> 4
+&lt;/span>&lt;span class="lnt"> 5
+&lt;/span>&lt;span class="lnt"> 6
+&lt;/span>&lt;span class="lnt"> 7
+&lt;/span>&lt;span class="lnt"> 8
+&lt;/span>&lt;span class="lnt"> 9
+&lt;/span>&lt;span class="lnt">10
+&lt;/span>&lt;span class="lnt">11
+&lt;/span>&lt;span class="lnt">12
+&lt;/span>&lt;span class="lnt">13
+&lt;/span>&lt;span class="lnt">14
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-json" data-lang="json">&lt;span class="p">{&lt;/span>
+&lt;span class="nt">&amp;#34;tagOwners&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;span class="nt">&amp;#34;tag:peer-relay&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="s2">&amp;#34;you@example.com&amp;#34;&lt;/span>&lt;span class="p">]&lt;/span>
+&lt;span class="p">},&lt;/span>
+&lt;span class="nt">&amp;#34;grants&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[&lt;/span>
+&lt;span class="p">{&lt;/span>
+&lt;span class="nt">&amp;#34;src&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="s2">&amp;#34;you@example.com&amp;#34;&lt;/span>&lt;span class="p">],&lt;/span>
+&lt;span class="nt">&amp;#34;dst&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[&lt;/span>&lt;span class="s2">&amp;#34;tag:peer-relay&amp;#34;&lt;/span>&lt;span class="p">],&lt;/span>
+&lt;span class="nt">&amp;#34;app&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">{&lt;/span>
+&lt;span class="nt">&amp;#34;tailscale.com/cap/relay&amp;#34;&lt;/span>&lt;span class="p">:&lt;/span> &lt;span class="p">[]&lt;/span>
+&lt;span class="p">}&lt;/span>
+&lt;span class="p">}&lt;/span>
+&lt;span class="p">]&lt;/span>
+&lt;span class="p">}&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>我这次复用了 tailnet 里已有的 &lt;code>tag:peer-relay&lt;/code> 规则，并明确授权同一 tailnet 内所有设备使用。给机器加标签时，Tailscale 会将设备从个人拥有改为标签拥有。若有多人共用 tailnet，建议按需要限定来源设备。中继 grant 授予的是使用该中继的能力，设备之间能访问哪些服务仍由原来的访问规则决定。 &lt;a href="https://tailscale.com/docs/features/peer-relay#step-2-create-a-peer-relay-policy">Tailscale 中继授权说明&lt;/a>&lt;/p>
+&lt;h2 id="验证连接有没有真的经过大阪">验证连接有没有真的经过大阪&lt;/h2>
+&lt;p>从一台已经加入 tailnet 的设备，向另一台在线设备发起几次 Tailscale ping：&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-text" data-lang="text">tailscale ping --c=6 --until-direct=false &amp;lt;对端设备名或Tailscale地址&amp;gt;
+tailscale status
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>看到 &lt;code>via peer-relay(…:40000:…)&lt;/code> 才说明这次数据确实经过大阪。实测一组设备先经官方 DERP，再经大阪，最后建立了直连。另一组设备持续经过大阪，延迟约 &lt;strong>310–399 ms&lt;/strong>。分段测试时，Windows 到大阪约 &lt;strong>110–122 ms&lt;/strong>，大阪到手机约 &lt;strong>207–269 ms&lt;/strong>。两段相加与端到端的观测接近。换成自管中继之后，往返延迟还是取决于两段链路。&lt;/p>
+&lt;h2 id="访问-nas-的局域网-ip-还需要子网路由">访问 NAS 的局域网 IP 还需要子网路由&lt;/h2>
+&lt;p>如果要用 &lt;code>192.168.50.223&lt;/code> 这类 NAS 局域网地址，留在 NAS 所在网络的 Tailscale 子网路由器需要发布 &lt;code>192.168.50.0/24&lt;/code>，并在后台批准该路由。大阪 Peer Relay 转发的是设备之间的 Tailscale 连接，子网路由器才负责把流量送到 NAS。Android 和 Windows 通常会自动接收获批的子网路由，手机作为访问方无需自己发布 NAS 所在网段。 &lt;a href="https://tailscale.com/docs/features/subnet-routers">Tailscale 子网路由&lt;/a>&lt;/p>
+&lt;p>Windows 能访问而手机不能时，先让两端使用完全相同的地址和端口。手机可以暂时关 Wi‑Fi，用移动数据保留 Tailscale 再试。如果换网络就恢复，检查 Wi‑Fi 的网段是否和 NAS 网段重叠。如果仍失败，再检查浏览器或 NAS App 是否被 Android 的 Tailscale 应用分流排除。&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/tailscale/">Tailscale</category><category domain="https://bejsernia.github.io/tags/peer-relay/">Peer Relay</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/nas/">NAS</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Oracle Cloud 大阪 A1 实战：WSL 自动申请与 Ubuntu 部署</title><link>https://bejsernia.github.io/posts/oracle-cloud-a1/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/oracle-cloud-a1/</guid><pubDate>Sat, 05 Dec 2026 12:00:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>这次我用 Windows 上的 Ubuntu WSL 定时申请 OCI 大阪区的 Ampere A1 实例。最终成功创建的配置是 &lt;strong>2 OCPU、12 GB 内存、50 GB 启动盘&lt;/strong>，镜像选 Ubuntu 24.04 LTS Minimal ARM64。后续给 3x-ui 配置了域名 HTTPS，并用 OCI 网卡安全组和 Ubuntu 防火墙分别管理入口。文中的 IP、域名和用户名均为示例。&lt;/p>
+&lt;h2 id="在-wsl-准备-oci-cli">在 WSL 准备 OCI CLI&lt;/h2>
+&lt;p>用 OCI 控制台生成 API 签名密钥，将控制台生成的配置保存为 WSL 的 &lt;code>~/.oci/config&lt;/code>，把 &lt;code>key_file&lt;/code> 指向 WSL 内的私钥。配置文件和私钥设为仅自己可读写，例如 &lt;code>chmod 600 ~/.oci/config ~/.oci/oci_api_key.pem&lt;/code>。另备一对实例登录用的 SSH 密钥，创建实例时只上传 SSH 公钥。&lt;/p>
+&lt;p>我把 OCI CLI 安装在独立的 Python 虚拟环境里。Ubuntu 22.04 缺少 &lt;code>venv&lt;/code> 支持时，先装发行版的 &lt;code>python3-venv&lt;/code>。鉴权通过后，用只读查询核对主区域、可用域、现有实例和公网子网，再开始申请。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;span class="lnt">2
+&lt;/span>&lt;span class="lnt">3
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-bash" data-lang="bash">python3 -m venv ~/ocicli
+~/ocicli/bin/python -m pip install oci-cli
+~/ocicli/bin/oci iam region-subscription list --output table
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;p>Always Free A1 需要在账号的主区域申请。按 Oracle 文档，A1 免费用量为每月合计 &lt;strong>1,500 OCPU 小时、9,000 GB 小时&lt;/strong>，相当于一台 &lt;strong>2 OCPU、12 GB&lt;/strong> 实例持续运行。A1 上 1 OCPU 对应 1 个 ARM 核心，也就是 1 个 vCPU。启动盘计入账号的 Always Free 块存储额度。按量付费账号还要留意账号内其他资源与出站用量。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Always Free 额度&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Compute/References/computeshapes.htm">OCI 实例规格&lt;/a>&lt;/p>
+&lt;h2 id="给申请脚本加上停机条件">给申请脚本加上停机条件&lt;/h2>
+&lt;p>我使用了 &lt;code>oracle-cloud-a1-grab&lt;/code> 的轮询脚本。部署时检查了两处实现：仓库版本的 &lt;code>DRY_RUN=1&lt;/code> 实际会调用 &lt;code>oci compute instance launch&lt;/code>，一键安装器还会停用部分宿主机定时器。我单独安装 OCI CLI，并将本地脚本的预检改为只读。 &lt;a href="https://github.com/FBX-Dev/oracle-cloud-a1-grab">仓库源码&lt;/a>&lt;/p>
+&lt;p>每轮间隔约 &lt;strong>15 分钟&lt;/strong>。收到 &lt;code>Out of host capacity&lt;/code> 就等待下一轮。创建请求超时、结果不明确时停止，先去控制台核对。成功时立即记录实例 ID，后续领取公网 IP 或发送通知失败也不会再次创建。前后试过 1 OCPU / 6 GB 和 2 OCPU / 12 GB，也升级过 Pay As You Go。升级后的首轮仍然容量不足，后来一次正常轮询才创建成功。&lt;/p>
+&lt;p>后台用 Windows 任务计划程序直接启动 WSL 脚本。登录 Windows 后可以自动运行，电脑休眠或关机时轮询暂停。成功后可在 &lt;code>~/a1grab/RESULT.txt&lt;/code> 查看实例 ID、IP 和登录信息。通知改用了 Server 酱 Turbo，仓库的 &lt;code>notify_url&lt;/code> 只请求固定 GET 地址，适合发送提醒。推送接口接受请求与微信实际收到消息是两个检查点。 &lt;a href="https://learn.microsoft.com/en-us/windows/wsl/systemd/">Microsoft WSL systemd 说明&lt;/a> · &lt;a href="https://sct.ftqq.com/docs/">Server 酱文档&lt;/a>&lt;/p>
+&lt;h2 id="固定-arm-镜像与-ssh-用户">固定 ARM 镜像与 SSH 用户&lt;/h2>
+&lt;p>从 OCI 镜像目录选定大阪区的 &lt;code>Canonical-Ubuntu-24.04-Minimal-aarch64&lt;/code>，用镜像 OCID 固定具体版本，并通过 OCI API 检查与 &lt;code>VM.Standard.A1.Flex&lt;/code> 的兼容性。Ubuntu 平台镜像的默认用户是 &lt;code>ubuntu&lt;/code>。如果想用自己的名字，给创建请求加 &lt;code>--user-data-file&lt;/code>，用 cloud-init 创建用户并写入公钥。单改脚本里打印登录命令的用户名，不会在实例里创建账号。 &lt;a href="https://docs.oracle.com/en-us/iaas/images/ubuntu-2404/">OCI Ubuntu 镜像目录&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/tools/oci-cli/latest/oci_cli_docs/cmdref/compute/instance/launch.html">OCI LaunchInstance CLI&lt;/a>&lt;/p>
+&lt;p>实例创建后，我先从 WSL 登录确认 cloud-init 完成，再把 Windows 的 &lt;code>id_rsa.pub&lt;/code> 追加到该用户的 &lt;code>~/.ssh/authorized_keys&lt;/code>，从 PowerShell 验证原生 SSH。这样两个环境各用各自的私钥。&lt;/p>
+&lt;div class="highlight">&lt;div class="chroma">
+&lt;table class="lntable">&lt;tr>&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code>&lt;span class="lnt">1
+&lt;/span>&lt;/code>&lt;/pre>&lt;/td>
+&lt;td class="lntd">
+&lt;pre tabindex="0" class="chroma">&lt;code class="language-powershell" data-lang="powershell">&lt;span class="n">ssh&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">exe&lt;/span> &lt;span class="n">-i&lt;/span> &lt;span class="s2">&amp;#34;$env:USERPROFILE\.ssh\id_rsa&amp;#34;&lt;/span> &lt;span class="n">clouduser&lt;/span>&lt;span class="nv">@203&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">0&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">113&lt;/span>&lt;span class="p">.&lt;/span>&lt;span class="n">10&lt;/span>
+&lt;/code>&lt;/pre>&lt;/td>&lt;/tr>&lt;/table>
+&lt;/div>
+&lt;/div>&lt;h2 id="新服务要检查两层防火墙">新服务要检查两层防火墙&lt;/h2>
+&lt;p>这次遇到的情况是，3x-ui 在 VPS 本机能返回 HTTP 200，从公网却打不开。OCI 网卡关联的安全规则和 Ubuntu 的 &lt;code>iptables&lt;/code> 都没有放行面板端口。解决时给网卡挂了专用 NSG，只添加用途明确的入站规则，再在 Ubuntu 把对应规则放到默认拒绝规则之前，并用 &lt;code>netfilter-persistent&lt;/code> 保存。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/manage-nsg-security-rules.htm">OCI NSG 入站规则&lt;/a>&lt;/p>
+&lt;p>域名 A 记录指向实例后，用 acme.sh 通过 TCP 80 的 HTTP-01 验证签发 Let’s Encrypt 证书。3x-ui 的管理面板和订阅服务分别绑定 TLS，面板沿用自己的端口和路径，订阅则用完整的 HTTPS URL。证书续期成功后由 acme.sh 触发 x-ui 重启加载新证书。仅自己管理时，也可以用 SSH 本地端口转发访问面板。 &lt;a href="https://github.com/MHSanaei/3x-ui/blob/main/docs/content/docs/en/config/ssl-certificates.mdx">3x-ui 证书说明&lt;/a> · &lt;a href="https://letsencrypt.org/docs/challenge-types/">Let’s Encrypt 验证方式&lt;/a>&lt;/p>
+&lt;p>后续排查按这个顺序最省时间：先用 &lt;code>ss -lntup&lt;/code> 确认程序监听的端口和协议，再看 OCI 和 Ubuntu 两层入站规则，最后从外部实测。TCP 连通只证明端口可达，应用握手还要用实际客户端验证。Hysteria 2 使用 UDP，端口跳跃还需要把公网跳跃端口交给服务的实际监听端口。 &lt;a href="https://v2.hysteria.network/docs/advanced/Port-Hopping/">Hysteria 2 端口跳跃说明&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/ubuntu/">Ubuntu</category><category domain="https://bejsernia.github.io/tags/wsl/">WSL</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
 &lt;p>Tailscale的部署非常简单，第一步就是获取一个用于部署的API Key。&lt;/p>
 &lt;p>登录Tailscale官网：访问 &lt;a href="https://tailscale.com/">https://tailscale.com/&lt;/a>&lt;/p>
 &lt;p>创建API Key：登录后，导航至**“Settings”，点击左侧的“Keys”**选项。记得选Reusable，重新构建镜像的时候key不会失效&lt;/p>
@@ -75,7 +182,7 @@ iptables -t nat -I PREROUTING 2 -i tailscale0 -p tcp -j SS_SPEC_WAN_AC 2&amp;gt;
 cat /etc/firewall.user
 # 追加这条规则（如果还没加过）
 echo 'iptables -t nat -I PREROUTING 2 -i tailscale0 -p tcp -j SS_SPEC_WAN_AC 2&amp;gt;/dev/null' &amp;gt;&amp;gt; /etc/firewall.user
-&lt;/code>&lt;/pre></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/tailscale/">Tailscale</category><category domain="https://bejsernia.github.io/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/">内网穿透</category><category domain="https://bejsernia.github.io/tags/nas/">Nas</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Giffgaff申请教程</title><link>https://bejsernia.github.io/posts/giffgaff/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/giffgaff/</guid><pubDate>Mon, 06 Jul 2026 16:33:36 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="giffgaff-申请教程实体卡-vs-esim国行手机免root获取激活码全流程">Giffgaff 申请教程：实体卡 vs eSIM，国行手机免Root获取激活码全流程&lt;/h1>
+&lt;/code>&lt;/pre></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/tailscale/">Tailscale</category><category domain="https://bejsernia.github.io/tags/%E5%86%85%E7%BD%91%E7%A9%BF%E9%80%8F/">内网穿透</category><category domain="https://bejsernia.github.io/tags/nas/">NAS</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Giffgaff申请教程</title><link>https://bejsernia.github.io/posts/giffgaff/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/giffgaff/</guid><pubDate>Mon, 06 Jul 2026 16:33:36 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="giffgaff-申请教程实体卡-vs-esim国行手机免root获取激活码全流程">Giffgaff 申请教程：实体卡 vs eSIM，国行手机免Root获取激活码全流程&lt;/h1>
 &lt;p>最近整理了一下海外保号卡的方案，选择了英国运营商 &lt;strong>Giffgaff&lt;/strong> 作为长期保号卡。整体内容参考了 B 站/YouTube 上的一期视频教程，并结合自己的实际操作补充了一些细节，尤其是国行手机（不支持原生 eSIM）如何免 Root 获取激活码的部分。&lt;/p>
 &lt;p>原视频：&lt;/p>
 &lt;blockquote>
