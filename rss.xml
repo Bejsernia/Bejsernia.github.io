@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Sun, 06 Dec 2026 00:44:47 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>用 Oracle Cloud 大阪 VPS 部署 Tailscale Peer Relay</title><link>https://bejsernia.github.io/posts/tailscale-peer-relay/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale-peer-relay/</guid><pubDate>Sat, 05 Dec 2026 12:01:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我有几台 Windows、Android 和 NAS 设备在同一个 Tailscale tailnet。部分设备间的连接只能中继，想试试看大阪的 Oracle Cloud VPS 能否提供一个替代路径。最后用的是 &lt;strong>Peer Relay&lt;/strong>，VPS 通过一个独立的 UDP 端口转发 tailnet 内的连接。下文的公网 IP、子网、设备地址及账号均为示例。&lt;/p>
+<?xml version="1.0" encoding="utf-8"?><rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0"><channel><title>Bejsernia's Blog</title><link>https://bejsernia.github.io/</link><description>MemE 是一个强大且可高度定制的 GoHugo 博客主题，专为个人博客设计。</description><generator>Hugo 0.92.2 https://gohugo.io/</generator><language>zh-CN</language><managingEditor>kvis934@gmail.com (Bejsernia)</managingEditor><webMaster>kvis934@gmail.com (Bejsernia)</webMaster><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><lastBuildDate>Sun, 06 Dec 2026 14:47:19 +0800</lastBuildDate><atom:link rel="self" type="application/rss+xml" href="https://bejsernia.github.io/rss.xml"/><item><title>用 Oracle Cloud 大阪 VPS 部署 Tailscale Peer Relay</title><link>https://bejsernia.github.io/posts/tailscale-peer-relay/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale-peer-relay/</guid><pubDate>Sat, 05 Dec 2026 12:01:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我有几台 Windows、Android 和 NAS 设备在同一个 Tailscale tailnet。部分设备间的连接只能中继，想试试看大阪的 Oracle Cloud VPS 能否提供一个替代路径。最后用的是 &lt;strong>Peer Relay&lt;/strong>，VPS 通过一个独立的 UDP 端口转发 tailnet 内的连接。下文的公网 IP、子网、设备地址及账号均为示例。&lt;/p>
 &lt;h2 id="为什么选-peer-relay">为什么选 Peer Relay&lt;/h2>
 &lt;p>设备间可直连时，Tailscale 会优先直连。直连失败时尝试 tailnet 内可用的 Peer Relay，随后可以回退到官方 DERP。我的 VPS 已把 TCP 443 分配给别的服务，Peer Relay 只需要一个可达的 UDP 端口，域名证书和自定义 DERP Map 都省下了。如果客户端所在网络限制 UDP，官方 DERP 的回退仍有用。参与中继的设备需要 Tailscale &lt;strong>1.86 或更高版本&lt;/strong>。 &lt;a href="https://tailscale.com/docs/features/peer-relay">Tailscale Peer Relay&lt;/a>&lt;/p>
 &lt;h2 id="让-vps-加入同一个-tailnet">让 VPS 加入同一个 tailnet&lt;/h2>
@@ -450,7 +450,101 @@ sudo netfilter-persistent save
 &lt;/tr>
 &lt;/tbody>
 &lt;/table>
-&lt;p>验证时，每次只动一个设置。先固定端口测试一次，再打开端口跳跃。看分流时直接访问目标网站，网页检测工具里的单条 &lt;code>Failed to fetch&lt;/code> 还可能是测试请求本身失败。 &lt;a href="https://v2.hysteria.network/docs/advanced/Port-Hopping/">Hysteria 2 端口跳跃说明&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/ubuntu/">Ubuntu</category><category domain="https://bejsernia.github.io/tags/wsl/">WSL</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
+&lt;p>验证时，每次只动一个设置。先固定端口测试一次，再打开端口跳跃。看分流时直接访问目标网站，网页检测工具里的单条 &lt;code>Failed to fetch&lt;/code> 还可能是测试请求本身失败。 &lt;a href="https://v2.hysteria.network/docs/advanced/Port-Hopping/">Hysteria 2 端口跳跃说明&lt;/a>&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/ubuntu/">Ubuntu</category><category domain="https://bejsernia.github.io/tags/wsl/">WSL</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Oracle Cloud 免费账号申请：注册、A1 无容量与 PAYG 升级</title><link>https://bejsernia.github.io/posts/oracle-cloud-free-account/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/oracle-cloud-free-account/</guid><pubDate>Sat, 05 Dec 2026 11:59:00 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;p>我这次先注册了 Oracle Cloud 免费账号，主区域选大阪。注册完成后，Ampere A1 多次返回 &lt;code>Out of host capacity&lt;/code>。后来升级到 Pay As You Go（PAYG，按量付费），首轮依旧没有容量，等到后续一轮才拿到 2 OCPU、12 GB 内存的实例。这里记录的是账号注册、银行卡验证和升级流程。实例自动申请和系统配置接在&lt;a href="https://bejsernia.github.io/posts/oracle-cloud-a1/">大阪 A1 部署记录&lt;/a>。&lt;/p>
+&lt;blockquote>
+&lt;p>&lt;strong>注册和升级都先关闭代理或 VPN。&lt;/strong> 从打开 Oracle 页面、填写表单，到提交银行卡验证，尽量在同一条稳定的网络上完成。用电脑时也检查浏览器代理和路由器分流规则，避免关了客户端，Oracle 页面仍经过代理。这条来自 X 上的注册和升级实操经验。Oracle 官方说明以有效的联系方式、账单信息和支付方式为准，网络直连只是减少一个排查变量。 &lt;a href="https://x.com/niaoshu/status/2127018047257080216">X 注册记录&lt;/a> · &lt;a href="https://x.com/LanzhiAI/status/2128675306097848813">X 注册与升级经验&lt;/a> · &lt;a href="https://www.oracle.com/cloud/free/faq/">Oracle Free Tier FAQ&lt;/a>&lt;/p>
+&lt;/blockquote>
+&lt;h2 id="一注册前准备什么">一、注册前准备什么&lt;/h2>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>准备项&lt;/th>
+&lt;th>怎么选&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>邮箱和手机号&lt;/td>
+&lt;td>用能正常收邮件、能完成验证的常用邮箱，以及自己的有效手机号。社区有人用 Gmail，也有人用 QQ 邮箱。能顺利收验证邮件比跟着帖子换邮箱更重要。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>联系与账单信息&lt;/td>
+&lt;td>使用真实姓名、住址和邮编。银行卡账单地址按发卡行记录核对。遇到只接受拉丁字母的字段，按页面要求转写，地址含义保持一致。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>银行卡&lt;/td>
+&lt;td>准备受支持的信用卡，或可按信用卡方式进行线上验证的借记卡。Oracle FAQ 排除了需要 PIN 的借记卡以及虚拟卡、单次卡和预付卡。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>网络&lt;/td>
+&lt;td>先用稳定的家庭网络或移动数据直连，关闭代理和 VPN。X 上有人用手机流量、无痕窗口通过，也有人直连后仍遇到错误，所以浏览器、卡种和网络都不保证通过。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>主区域&lt;/td>
+&lt;td>提前想好将来放 A1 的区域。Home Region 注册后无法更改，Always Free 的计算实例要在主区域创建。主区域可以选大阪或其他页面列出的区域，联系国家和账单地址仍按自己的真实资料填写。&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>Oracle Free Tier FAQ 说明每人限一个 Free Trial 或 Always Free 账号。申请出了问题，先修正本次申请的表单信息或联系支持。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/GSG/Tasks/signingup_topic-Sign_Up_for_Free_Oracle_Cloud_Promotion.htm">Oracle 注册指南&lt;/a> · &lt;a href="https://www.oracle.com/cloud/free/faq/">Oracle Free Tier FAQ&lt;/a>&lt;/p>
+&lt;h2 id="二正式注册-free-tier">二、正式注册 Free Tier&lt;/h2>
+&lt;ol>
+&lt;li>直连打开 &lt;a href="https://signup.oraclecloud.com/">Oracle Cloud 注册入口&lt;/a>，填写国家或地区、姓名和邮箱，完成人机验证，然后点 &lt;strong>Verify my email&lt;/strong>。&lt;/li>
+&lt;li>打开 Oracle 发来的验证邮件，在有效期内点击链接回到注册表单。填登录密码和 &lt;strong>Cloud Account Name&lt;/strong>，再选择 &lt;strong>Home Region&lt;/strong>。把账号名记下来，登录云控制台时会用到。&lt;/li>
+&lt;li>填写地址、电话等资料。银行卡表单里的姓名、地址和邮编按发卡行留存的信息核对。帖子里有人用中文地址、部分字段用拼音，也有人用完整英文转写。以提交页面支持的格式和真实账单地址为准。&lt;/li>
+&lt;li>选择 &lt;strong>Add payment verification method → Credit Card&lt;/strong>，填卡片信息并提交验证。注册时可能出现一笔小额临时预授权。Oracle 文档给出的常见金额是 &lt;strong>1 美元或等值货币&lt;/strong>，撤销何时显示在账单上取决于发卡行。&lt;/li>
+&lt;li>阅读条款并提交免费试用申请。等收到欢迎邮件或控制台可用，再登录确认 &lt;strong>Home Region&lt;/strong> 和账号状态。&lt;/li>
+&lt;/ol>
+&lt;p>如果银行卡验证被拒，先查发卡行是否放行线上或跨境授权，再核对姓名、地址和邮编。若页面只显示社区常说的「ABC」一类笼统错误，先保留完整提示和发生时间。仅凭这个提示无法判断是代理、银行卡还是账号验证环节出了问题。 &lt;a href="https://x.com/niaoshu/status/2127018047257080216">X 注册成功记录&lt;/a> · &lt;a href="https://x.com/changgui_wang/status/2122507767156220368">X 注册失败记录&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/changingpaymentmethod.htm">Oracle 支付方式与预授权说明&lt;/a>&lt;/p>
+&lt;h2 id="三账号有免费额度但-a1-无容量">三、账号有免费额度，但 A1 无容量&lt;/h2>
+&lt;p>注册成功后，在控制台切到主区域，进入 &lt;strong>Compute → Instances → Create instance&lt;/strong>。规格选 &lt;strong>Ampere → VM.Standard.A1.Flex&lt;/strong>，核对 &lt;strong>Always Free-eligible&lt;/strong> 标记。可以先试 &lt;strong>1 OCPU / 6 GB&lt;/strong>，也可以按实际需要申请 &lt;strong>2 OCPU / 12 GB&lt;/strong>。创建前先查账号现有的 A1 和块存储用量。Oracle 文档当前列出的 A1 免费用量是每月 &lt;strong>1,500 OCPU 小时和 9,000 GB 小时&lt;/strong>，同一账号的用量合计计算。 &lt;a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Always Free 资源说明&lt;/a>&lt;/p>
+&lt;ul>
+&lt;li>&lt;strong>&lt;code>Out of host capacity&lt;/code>&lt;/strong> 表示选中的可用域目前没有可用主机容量。主区域有多个可用域的话可以换一个试，也可以间隔一段时间再申请。&lt;/li>
+&lt;li>&lt;strong>&lt;code>LimitExceeded&lt;/code> 或配额相关提示&lt;/strong>先到 &lt;strong>Limits, Quotas and Usage&lt;/strong> 核对上限和已有资源。遇到创建失败、拒绝或超时，先查实例列表和启动卷列表，避免重复提交。&lt;/li>
+&lt;li>&lt;strong>持续缺容量时再评估 PAYG&lt;/strong>。Oracle 说明 PAYG 和 Always Free 账号适用的容量限制不同。升级是一个选项，仍可能遇到缺容量。我这次升级后第一次照样失败，后续轮询才成功。 &lt;a href="https://www.oracle.com/cloud/free/faq/">Oracle Free Tier FAQ&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/FreeTier/freetier_topic-Always_Free_Resources.htm">Oracle 容量不足说明&lt;/a>&lt;/li>
+&lt;/ul>
+&lt;h2 id="四手动升级-pay-as-you-go">四、手动升级 Pay As You Go&lt;/h2>
+&lt;p>升级前先停掉 WSL 计划任务、定时脚本等任何自动创建实例的流程，核对有没有尚未确认的请求。&lt;strong>升级时也保持 VPN 和代理关闭&lt;/strong>，再登录同一个 Oracle 控制台。&lt;/p>
+&lt;ol>
+&lt;li>从 &lt;strong>Billing &amp;amp; Cost Management → Billing → Upgrade and Manage Payment&lt;/strong> 进入。如果菜单显示不同，可用控制台搜索 &lt;strong>Upgrade&lt;/strong>，或从首页的升级入口进入。&lt;/li>
+&lt;li>核对当前计划、账户信息和付款方式。可以尝试沿用注册时的卡，需换卡时从 &lt;strong>Change Payment Method&lt;/strong> 进入。Oracle 文档写到升级通常会做 &lt;strong>100 美元或等值货币&lt;/strong>的临时预授权。预授权按银行流水观察，后续实际 OCI 使用费则在云账单里核对。&lt;/li>
+&lt;li>选择 &lt;strong>Pay As You Go&lt;/strong>，核对 &lt;strong>Individual&lt;/strong> 或企业账户类型、账单资料与条款并提交。如果页面或发卡行要求进一步验证，按页面流程完成。&lt;/li>
+&lt;li>回到控制台等 &lt;strong>Plan Type&lt;/strong> 从 &lt;strong>Free Tier&lt;/strong> 变为 &lt;strong>Pay As You Go&lt;/strong>，再恢复实例申请。邮件可以作为辅助确认。社区经验里的等待时间因账号而异。&lt;/li>
+&lt;/ol>
+&lt;p>按量付费账号仍可使用适用的 Always Free 额度。超出额度或创建了其他计费资源会产生费用。升级前后都可以用价格表核对具体项目。 &lt;a href="https://x.com/Laosan186/status/2127355553487929600">X 的 PAYG 操作记录&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/changingpaymentmethod.htm">Oracle 账户升级与支付方式&lt;/a> · &lt;a href="https://www.oracle.com/cloud/price-list/">Oracle 价格表&lt;/a>&lt;/p>
+&lt;h2 id="五升级后设预算告警再申请实例">五、升级后设预算告警，再申请实例&lt;/h2>
+&lt;p>先从控制台搜索 &lt;strong>Budgets&lt;/strong>，新建按月预算。若想覆盖根区间及其子区间，在 &lt;strong>Budget Scope&lt;/strong> 选择 &lt;strong>Compartment&lt;/strong>，目标选根区间。按实际币种设置预算，例如页面币种为美元时设 &lt;strong>USD 1&lt;/strong>。然后加一条 &lt;strong>Actual Spend → Percentage of Budget → 100%&lt;/strong> 的告警规则，并填常看的通知邮箱。预算是到阈值发通知，发信可能滞后，实际账单仍会随资源使用增长。 &lt;a href="https://x.com/Laosan186/status/2127355553487929600">X 的预算告警示例&lt;/a> · &lt;a href="https://docs.oracle.com/en-us/iaas/Content/Billing/Tasks/create-budget.htm">Oracle 创建预算&lt;/a>&lt;/p>
+&lt;p>部署前把网络和实例设置放在一起检查：&lt;/p>
+&lt;table>
+&lt;thead>
+&lt;tr>
+&lt;th>项目&lt;/th>
+&lt;th>操作&lt;/th>
+&lt;/tr>
+&lt;/thead>
+&lt;tbody>
+&lt;tr>
+&lt;td>公网 VCN 和子网&lt;/td>
+&lt;td>有可用的公有子网可以直接复用。没有时，从 &lt;strong>Networking → Virtual Cloud Networks → Start VCN Wizard&lt;/strong> 选择 &lt;strong>VCN with Internet Connectivity&lt;/strong>，建完核对公有子网和 Internet Gateway 路由。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>规格与系统&lt;/td>
+&lt;td>回到账号主区域，选 &lt;strong>VM.Standard.A1.Flex&lt;/strong> 和带 &lt;code>aarch64&lt;/code> 的 ARM 镜像。我最后用 Ubuntu 24.04 LTS Minimal ARM64 和 50 GB 启动盘。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>公网 IP 和 SSH&lt;/td>
+&lt;td>创建时选公有子网、按需开启公网 IPv4、上传自己的 SSH 公钥。选了私有子网时，公网 IP 选项可能不可选。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>提交前复核&lt;/td>
+&lt;td>在 &lt;strong>Review&lt;/strong> 核对形状、CPU、内存、启动盘、是否启用额外服务以及费用估算。成功后检查实例记录和公网 IP。&lt;/td>
+&lt;/tr>
+&lt;tr>
+&lt;td>上线后看账单&lt;/td>
+&lt;td>在 &lt;strong>Cost Analysis&lt;/strong> 查看新增用量。CPU、内存之外，还要留意启动盘、其他块存储和公网出站流量。&lt;/td>
+&lt;/tr>
+&lt;/tbody>
+&lt;/table>
+&lt;p>这篇到账号升级和首次申请为止。后续可以接着看&lt;a href="https://bejsernia.github.io/posts/oracle-cloud-a1/">在 WSL 自动申请大阪 A1&lt;/a>和&lt;a href="https://bejsernia.github.io/posts/tailscale-peer-relay/">在这台 VPS 上部署 Tailscale Peer Relay&lt;/a>。&lt;/p></description><category domain="https://bejsernia.github.io/categories/%E7%BD%91%E7%AB%99/">网站</category><category domain="https://bejsernia.github.io/tags/oracle-cloud/">Oracle Cloud</category><category domain="https://bejsernia.github.io/tags/oci/">OCI</category><category domain="https://bejsernia.github.io/tags/%E6%9C%8D%E5%8A%A1%E5%99%A8/">服务器</category><category domain="https://bejsernia.github.io/tags/%E7%BD%91%E7%BB%9C/">网络</category><category domain="https://bejsernia.github.io/tags/2026/">2026</category></item><item><title>Tailscale</title><link>https://bejsernia.github.io/posts/tailscale/</link><guid isPermaLink="true">https://bejsernia.github.io/posts/tailscale/</guid><pubDate>Tue, 07 Jul 2026 12:15:20 +0800</pubDate><author>kvis934@gmail.com (Bejsernia)</author><copyright>[CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)</copyright><description>&lt;h1 id="第一步获取tailscale-api-key">第一步：获取Tailscale API Key&lt;/h1>
 &lt;p>Tailscale的部署非常简单，第一步就是获取一个用于部署的API Key。&lt;/p>
 &lt;p>登录Tailscale官网：访问 &lt;a href="https://tailscale.com/">https://tailscale.com/&lt;/a>&lt;/p>
 &lt;p>创建API Key：登录后，导航至**“Settings”，点击左侧的“Keys”**选项。记得选Reusable，重新构建镜像的时候key不会失效&lt;/p>
