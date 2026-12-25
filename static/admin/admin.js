@@ -39,7 +39,7 @@ async function request(path, data, method = 'POST') {
 async function run(action) {
   if (busy) return;
   busy = true;
-  const buttons = document.querySelectorAll('button:not(:disabled)');
+  const buttons = document.querySelectorAll('button:not(:disabled, dialog:not([open]) button)');
   buttons.forEach(button => button.disabled = true);
   document.querySelector('main').setAttribute('aria-busy', 'true');
   notice.classList.remove('error');
@@ -82,6 +82,20 @@ const viewButtons = [...document.querySelectorAll('[data-view]')];
 let view = 'timeline';
 let facet = null;
 let expanded = false;
+const manager = $('#termDialog');
+const termForm = $('#termForm');
+const sourceTerm = $('#sourceTerm');
+const targetTerm = $('#targetTerm');
+const termMessage = $('#termMessage');
+const applyTerm = $('#applyTerm');
+const operations = [...document.querySelectorAll('[data-action]')];
+let operation = 'rename';
+let inventory = [];
+let changes = [];
+
+function termKey(value) {
+  return value.toLowerCase().replace(/[^\p{L}\p{N}_\s-]/gu, '').trim().replaceAll(' ', '-');
+}
 
 function terms(input) {
   const values = Array.isArray(input) ? input : (input || '').split(/[,，]/);
@@ -107,7 +121,7 @@ function entries() {
     const names = new Map();
     for (const item of items) {
       item[key] = terms(item[key].map(term => {
-        const id = term.toLowerCase();
+        const id = termKey(term);
         if (!names.has(id)) names.set(id, term);
         return names.get(id);
       }));
@@ -143,7 +157,18 @@ function filterBy(key, name = null) {
   list();
 }
 
-for (const control of viewButtons) control.onclick = () => filterBy(control.dataset.view);
+for (const control of viewButtons) {
+  control.onclick = event => {
+    const changed = control.dataset.view !== view;
+    filterBy(control.dataset.view);
+    if (changed && event.detail && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+      $('#items').animate([
+        {opacity: .45, transform: 'translateX(9px)'},
+        {opacity: 1, transform: 'none'}
+      ], {duration: 180, easing: getComputedStyle(document.documentElement).getPropertyValue('--ease')});
+    }
+  };
+}
 
 function list() {
   const query = $('#filter').value.trim().toLowerCase();
@@ -154,6 +179,8 @@ function list() {
     [post.title, post.slug, ...post.tags, ...post.categories].join(' ').toLowerCase().includes(query)
   );
   filters.hidden = view === 'timeline';
+  $('#manage').hidden = filters.hidden;
+  $('#manage').textContent = view === 'tags' ? '管理标签' : '管理分类';
   filters.replaceChildren();
   if (!filters.hidden) {
     const groups = counts(matched, view);
@@ -236,7 +263,7 @@ function setupPicker(picker) {
   const known = counts(entries(), key).map(([name]) => name);
   const values = terms(field.value);
   const label = key === 'tags' ? '标签' : '分类';
-  const equivalent = (a, b) => a.toLowerCase() === b.toLowerCase();
+  const equivalent = (a, b) => termKey(a) === termKey(b);
 
   function setTerm(value, add) {
     if (add) values.push(value);
@@ -326,7 +353,7 @@ function openEditor(isProfile) {
 function parsePost(source) {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
   if (!match) throw new Error('文章格式无效，请在 GitHub 检查元数据。');
-  return {meta: JSON.parse(match[1]), body: match[2].trimStart()};
+  return {meta: JSON.parse(match[1]), body: match[2].trimStart(), rawBody: match[2]};
 }
 
 async function openPost(slug) {
@@ -462,6 +489,162 @@ async function commit(files, message) {
   head = result.sha;
   tree = next.sha;
 }
+
+function updateTerms(values, source, target) {
+  const result = [];
+  let inserted = false;
+  for (const value of terms(values)) {
+    const key = termKey(value);
+    if (key === source || (target && key === termKey(target))) {
+      if (target && !inserted) result.push(target);
+      inserted = true;
+    } else {
+      result.push(value);
+    }
+  }
+  return result;
+}
+
+function selectOptions(select, names) {
+  select.replaceChildren(...names.map(name => new Option(name, name)));
+}
+
+function refreshPreview() {
+  const source = termKey(sourceTerm.value);
+  const target = operation === 'remove' ? '' : operation === 'merge' ? targetTerm.value : $('#newTerm').value.trim();
+  const rename = operation === 'rename';
+  $('#renameField').hidden = !rename;
+  $('#mergeField').hidden = operation !== 'merge';
+  for (const control of operations) control.setAttribute('aria-pressed', String(control.dataset.action === operation));
+  const affected = inventory.filter(entry => terms(entry.meta[view]).some(value => termKey(value) === source));
+  changes = affected.map(entry => ({...entry, values: updateTerms(entry.meta[view], source, target)}))
+    .filter(entry => terms(entry.meta[view]).join('，') !== entry.values.join('，'));
+  const published = changes.filter(entry => !entry.local);
+  const local = changes.length - published.length;
+  const list = $('#affectedPosts');
+  list.replaceChildren();
+  for (const entry of changes) {
+    const item = document.createElement('li');
+    item.textContent = (entry.local ? '本机草稿 · ' : '') + (entry.meta.title || entry.slug);
+    list.append(item);
+  }
+  let error = '';
+  if (!source || !affected.length) error = '暂无可管理的条目。';
+  else if (operation === 'merge' && !target) error = '没有其他可合并的名称。';
+  else if (rename && (!/[\p{L}\p{N}_]/u.test(target) || /[,，]/.test(target))) error = '请输入有效的新名称，名称中不能有逗号。';
+  else if (rename && [...sourceTerm.options].some(option => termKey(option.value) !== source && termKey(option.value) === termKey(target))) {
+    error = '名称已存在，请使用合并。';
+  } else if (rename && !changes.length) {
+    error = '名称没有变化。';
+  }
+  const count = [published.length ? published.length + ' 篇仓库文章' : '', local ? local + ' 篇本机草稿' : ''].filter(Boolean).join('和 ');
+  termMessage.classList.toggle('error', Boolean(error));
+  termMessage.textContent = error || (operation === 'remove'
+    ? '将从 ' + count + '中移除「' + sourceTerm.value + '」。文章会保留。'
+    : '将更新 ' + count + '，把「' + sourceTerm.value + '」改为「' + target + '」。');
+  applyTerm.disabled = Boolean(error);
+  applyTerm.classList.toggle('danger', operation === 'remove');
+  applyTerm.textContent = operation === 'remove' ? '确认删除' : operation === 'merge' ? '确认合并' : '确认重命名';
+}
+
+function setSource() {
+  const source = termKey(sourceTerm.value);
+  const targets = [...sourceTerm.options].map(option => option.value).filter(name => termKey(name) !== source);
+  selectOptions(targetTerm, targets);
+  $('#newTerm').value = '';
+  refreshPreview();
+}
+
+$('#manage').onclick = () => run(async () => {
+  const latest = await request(repo + '/git/ref/heads/' + branch);
+  if (latest.object.sha !== head) throw new Error('仓库已更新，请重新登录后再管理分类或标签。');
+  const files = await request(repo + '/contents/content?ref=' + head);
+  const sources = files.filter(file => file.name.endsWith('.md'));
+  const records = await Promise.all(sources.map(async file => {
+    const path = 'content/' + file.name;
+    const post = parsePost(await read(path));
+    return {path, slug: file.name.slice(0, -3), ...post};
+  }));
+  for (const key of Object.keys(localStorage)) {
+    if (!key.startsWith(drafts)) continue;
+    const meta = JSON.parse(localStorage.getItem(key));
+    records.push({key, meta, local: true, slug: meta.slug});
+  }
+  inventory = records;
+  const names = new Map();
+  for (const record of inventory) {
+    for (const name of terms(record.meta[view])) {
+      if (!names.has(termKey(name))) names.set(termKey(name), name);
+    }
+  }
+  selectOptions(sourceTerm, [...names.values()].sort((a, b) => a.localeCompare(b, 'zh-CN')));
+  if (facet && names.has(termKey(facet))) sourceTerm.value = names.get(termKey(facet));
+  operation = 'rename';
+  $('#termTitle').textContent = view === 'tags' ? '管理标签' : '管理分类';
+  manager.showModal();
+  setSource();
+  notice.textContent = '';
+});
+sourceTerm.onchange = setSource;
+targetTerm.onchange = refreshPreview;
+$('#newTerm').oninput = refreshPreview;
+for (const control of operations) {
+  control.onclick = () => {
+    operation = control.dataset.action;
+    refreshPreview();
+  };
+}
+$('#cancelTerm').onclick = () => manager.close();
+manager.oncancel = event => { if (busy) event.preventDefault(); };
+termForm.onsubmit = event => {
+  event.preventDefault();
+  if (applyTerm.disabled || busy) return;
+  const label = view === 'tags' ? '标签' : '分类';
+  const action = applyTerm.textContent.slice(2);
+  const source = sourceTerm.value;
+  const target = operation === 'merge' ? targetTerm.value : $('#newTerm').value.trim();
+  const files = changes.filter(entry => !entry.local).map(entry => {
+    const meta = {...entry.meta, [view]: entry.values};
+    return {path: entry.path, content: '---\n' + JSON.stringify(meta, null, 2) + '\n---\n' + entry.rawBody};
+  });
+  run(async () => {
+    for (const control of termForm.querySelectorAll('select, input')) control.disabled = true;
+    termMessage.classList.remove('error');
+    termMessage.textContent = '正在同步文章…';
+    try {
+      if (files.length) {
+        const message = action + label + '：' + source + (operation === 'remove' ? '' : ' → ' + target);
+        await commit(files, message);
+      }
+    } catch (error) {
+      termMessage.classList.add('error');
+      termMessage.textContent = error.message;
+      return;
+    } finally {
+      for (const control of termForm.querySelectorAll('select, input')) control.disabled = false;
+    }
+    let failed = 0;
+    for (const entry of changes) {
+      if (entry.local) {
+        try {
+          const draft = JSON.parse(localStorage.getItem(entry.key));
+          if (draft) {
+            draft[view] = updateTerms(draft[view], termKey(source), operation === 'remove' ? '' : target).join('，');
+            localStorage.setItem(entry.key, JSON.stringify(draft));
+          }
+        } catch { failed++; }
+      } else {
+        const post = posts.find(item => item.url === '/posts/' + entry.slug + '/');
+        if (post) post[view] = entry.values;
+      }
+    }
+    manager.close();
+    $('#filter').value = '';
+    filterBy(view, operation === 'remove' ? null : target);
+    notice.textContent = files.length ? '已更新 ' + files.length + ' 篇文章，等待 Pages 构建完成。' : '已更新本机草稿。';
+    if (failed) notice.textContent += ' 有 ' + failed + ' 篇本机草稿未能保存，请重新核对。';
+  });
+};
 
 form.onsubmit = event => {
   event.preventDefault();

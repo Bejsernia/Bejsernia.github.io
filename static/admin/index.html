@@ -49,7 +49,10 @@
         <input type="search" id="filter" aria-label="查找文章" placeholder="搜索标题、分类或标签">
       </div>
       <div id="facets" role="group" aria-label="筛选文章" hidden></div>
-      <p id="summary" role="status"></p>
+      <div class="summary-bar">
+        <p id="summary" role="status"></p>
+        <button type="button" id="manage" hidden>管理分类</button>
+      </div>
       <div id="items"></div>
     </section>
     <form id="editor" hidden>
@@ -109,6 +112,28 @@
       </div>
     </form>
   </main>
+  <dialog id="termDialog" aria-labelledby="termTitle">
+    <form id="termForm">
+      <h2 id="termTitle">管理分类</h2>
+      <label>原名称<select id="sourceTerm" required></select></label>
+      <div class="actions-picker" role="group" aria-label="操作">
+        <button type="button" data-action="rename" aria-pressed="true">重命名</button>
+        <button type="button" data-action="merge" aria-pressed="false">合并</button>
+        <button type="button" data-action="remove" aria-pressed="false">删除</button>
+      </div>
+      <label id="renameField">新名称<input id="newTerm" maxlength="100" autocomplete="off"></label>
+      <label id="mergeField" hidden>合并到<select id="targetTerm"></select></label>
+      <p id="termMessage" role="status"></p>
+      <details id="affected" open>
+        <summary>受影响的文章</summary>
+        <ul id="affectedPosts" tabindex="0" aria-label="受影响的文章列表"></ul>
+      </details>
+      <div class="term-actions">
+        <button type="button" id="cancelTerm">取消</button>
+        <button type="submit" class="primary" id="applyTerm" disabled>确认修改</button>
+      </div>
+    </form>
+  </dialog>
   <template id="linkRow">
     <div class="link-row">
       <label>名称<input name="linkLabel" required placeholder="LinkedIn"></label>

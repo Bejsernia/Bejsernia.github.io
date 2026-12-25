@@ -8,8 +8,16 @@ label { margin: 1.2rem 0; display: block; font-weight: 550 }
 input, textarea { display: block; width: 100%; margin-top: .5rem; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: .7rem; font-weight: 400 }
 textarea { resize: vertical; line-height: 1.7 }
 input:read-only { color: var(--muted) }
-.primary { background: var(--accent); color: var(--paper); padding: .65rem 1.2rem; border-radius: var(--radius); font-weight: 600 }
-.primary:hover { color: var(--paper); opacity: .9 }
+.primary { position: relative; isolation: isolate; color: var(--paper); padding: .65rem 1.3rem; font-weight: 600 }
+.primary::before, .primary::after {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--ink); transform: skewX(-13deg);
+  transition: transform 190ms var(--ease);
+}
+.primary::before { background: #ef531e; transform: skewX(-13deg) translate(3px, 3px) }
+.primary:hover { color: var(--paper) }
+.primary:is(:hover, :focus-visible):not(:disabled)::before { transform: skewX(-18deg) translate(6px, 4px) }
+.primary:is(:hover, :focus-visible):not(:disabled)::after { transform: skewX(-16deg) translate(-2px, -2px) }
 button { min-height: 44px }
 #signin .primary { width: 100% }
 #login .links { margin-top: 1.25rem }
@@ -35,10 +43,12 @@ legend { font-weight: 600; padding: 0 .5rem }
 .views { gap: .4rem }
 .views button { padding: 0 1rem; color: var(--muted); font-weight: 580; position: relative }
 .views button[aria-pressed="true"] { color: var(--ink) }
-.views button[aria-pressed="true"]::after {
+.views button::after {
   content: ""; position: absolute; left: 12%; right: 12%; bottom: 0;
-  height: 3px; background: #ef531e; transform: skewX(-20deg);
+  height: 3px; background: #ef531e; transform: skewX(-26deg) scaleX(0);
+  transform-origin: left; transition: transform 210ms var(--ease);
 }
+.views button[aria-pressed="true"]::after, .views button:hover::after { transform: skewX(-26deg) scaleX(1) }
 #facets { padding: .65rem 0 1rem; gap: .45rem }
 #facets button, .choices button, .selected button {
   padding: .4rem .7rem;
@@ -54,13 +64,41 @@ legend { font-weight: 600; padding: 0 .5rem }
 #facets small { margin-left: .45rem; font-size: .84em; opacity: .83 }
 #facets .expand { background: transparent; color: var(--accent); font-weight: 550 }
 #summary { color: var(--muted); font-size: .9rem; margin: .9rem 0 }
+.summary-bar, .term-actions, .actions-picker { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
+#manage { color: var(--accent); font-size: .95rem; font-weight: 600; padding-inline: .4rem }
+#manage:hover { text-decoration: underline }
+#termDialog { width: min(92vw, 500px); max-height: 90dvh; margin: auto; padding: 1.5rem; overflow-y: auto }
+#termDialog h2 { font-size: 1.45rem }
+#termDialog label { margin-block: 1rem }
+#termDialog select { font: inherit; color: inherit; width: 100%; display: block; margin-top: .5rem; padding: .7rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius) }
+.actions-picker { position: relative; isolation: isolate; background: var(--soft); padding: .25rem; border-radius: var(--radius); gap: 0 }
+.actions-picker button { flex: 1; font-size: .94rem; transition: color 140ms var(--ease), transform 100ms var(--ease) }
+.actions-picker::before {
+  content: ""; position: absolute; inset: .25rem auto .25rem .25rem;
+  width: calc((100% - .5rem) / 3); z-index: -1; background: var(--ink);
+  transform: skewX(-12deg); transition: translate 230ms var(--ease);
+}
+.actions-picker:has([data-action="merge"][aria-pressed="true"])::before { translate: 100% }
+.actions-picker:has([data-action="remove"][aria-pressed="true"])::before { translate: 200% }
+.actions-picker [aria-pressed="true"] { color: var(--paper) }
+#termMessage { margin: 1rem 0; font-size: .94rem; line-height: 1.65 }
+#termMessage.error { color: #ad351e }
+[data-theme="dark"] #termMessage.error { color: #ffac9d }
+#affected { font-size: .93rem; border-top: 1px solid var(--line); padding: .9rem 0 }
+#affected summary { cursor: pointer; font-weight: 600 }
+#affectedPosts { padding-left: 1.25rem; max-height: 25vh; overflow: auto; margin: .55rem 0; color: var(--muted); overflow-wrap: anywhere }
+#affectedPosts li { padding-block: .25rem }
+.term-actions { border-top: 1px solid var(--line); padding-top: 1rem }
+.term-actions .danger { color: white }
+.term-actions .danger::after { background: #a9321d }
+#cancelTerm { padding-inline: .8rem }
 #items h2 { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 1.65rem }
 #items article {
   display: grid; grid-template-columns: 7rem minmax(0, 1fr);
   align-items: start; padding: 1rem 0; border-bottom: 1px solid var(--line);
 }
 #items time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; padding-top: .55rem }
-.post-title { text-align: left; font-weight: 580; overflow-wrap: anywhere; min-height: 40px }
+.post-title { text-align: left; font-weight: 580; overflow-wrap: anywhere; min-height: 40px; transition: color 140ms var(--ease), transform 160ms var(--ease) }
 .post-terms { grid-column: 2; gap: .3rem 1rem; font-size: .87rem; color: var(--muted) }
 .post-terms button { min-height: 32px; overflow-wrap: anywhere }
 .post-terms button:hover { text-decoration: underline }
@@ -78,7 +116,24 @@ legend { font-weight: 600; padding: 0 .5rem }
 .upload input { width: 1px; height: 1px; opacity: 0; position: absolute }
 .upload:focus-within { outline: 2px solid var(--accent) }
 iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: white; margin-top: 1rem }
+@media (prefers-reduced-motion: no-preference) {
+  #termDialog[open] { animation: cut-in 260ms var(--ease) }
+  #editor:not([hidden]), #library:not([hidden]) { animation: admin-enter 220ms var(--ease) }
+  #facets button, .choices button, .selected button { transition: background-color 140ms var(--ease), color 140ms var(--ease), transform 120ms var(--ease) }
+  @keyframes admin-enter {
+    from { opacity: .35; transform: translateX(10px); clip-path: polygon(0 0, 100% 0, 100% 100%, 10% 100%) }
+    to { opacity: 1; transform: none; clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%) }
+  }
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .post-title:hover { transform: translateX(4px) }
+}
 @media (max-width: 640px) {
+  #termDialog { padding: 1.1rem }
+  #affectedPosts { max-height: 19dvh }
+  #termDialog label { margin-block: .65rem }
+  #termDialog p { margin-block: .7rem }
+  #affected { padding: .6rem 0 }
   #filter { width: 100% }
   .views { width: 100%; justify-content: space-between }
   .library-tools { gap: 1rem }
