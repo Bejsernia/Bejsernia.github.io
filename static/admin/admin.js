@@ -78,29 +78,209 @@ async function read(path) {
   return new TextDecoder().decode(bytes);
 }
 
-function list() {
-  const term = $('#filter').value.toLowerCase();
-  const items = $('#items');
-  items.replaceChildren();
-  const entries = posts.map(post => ({...post, slug: post.url.split('/')[2]}));
+const viewButtons = [...document.querySelectorAll('[data-view]')];
+let view = 'timeline';
+let facet = null;
+let expanded = false;
+
+function terms(input) {
+  const values = Array.isArray(input) ? input : (input || '').split(/[,，]/);
+  return [...new Set(values.map(value => value.trim()).filter(Boolean))];
+}
+
+function entries() {
+  const bySlug = new Map(posts.map(post => {
+    const slug = post.url.split('/')[2];
+    return [slug, {...post, slug, categories: terms(post.categories), tags: terms(post.tags)}];
+  }));
   for (const key of Object.keys(localStorage)) {
     if (!key.startsWith(drafts)) continue;
     const draft = JSON.parse(localStorage.getItem(key));
-    if (!entries.some(post => post.slug === draft.slug)) entries.unshift(draft);
+    bySlug.set(draft.slug, {
+      ...bySlug.get(draft.slug), slug: draft.slug, title: draft.title,
+      day: draft.date, date: draft.date, categories: terms(draft.categories), tags: terms(draft.tags), draft: true
+    });
   }
-  for (const post of entries) {
-    const draft = localStorage.getItem(drafts + post.slug);
-    const title = draft ? JSON.parse(draft).title : post.title;
-    if (![title, post.tags, post.categories].join(' ').toLowerCase().includes(term)) continue;
-    const item = document.createElement('button');
-    item.textContent = title || '未命名文章';
-    const meta = document.createElement('small');
-    meta.textContent = (draft ? '本机草稿 · ' : '') + (post.day || post.date) + ' · ' + post.slug;
-    item.append(meta);
-    item.onclick = () => run(() => openPost(post.slug));
+  const items = [...bySlug.values()].sort((a, b) => (b.date || b.day).localeCompare(a.date || a.day));
+  // Match the public archive's handling of case variants, e.g. NAS and Nas.
+  for (const key of ['categories', 'tags']) {
+    const names = new Map();
+    for (const item of items) {
+      item[key] = terms(item[key].map(term => {
+        const id = term.toLowerCase();
+        if (!names.has(id)) names.set(id, term);
+        return names.get(id);
+      }));
+    }
+  }
+  return items;
+}
+
+function button(text, handler, pressed) {
+  const element = document.createElement('button');
+  element.type = 'button';
+  element.textContent = text;
+  if (pressed !== undefined) element.setAttribute('aria-pressed', String(pressed));
+  element.onclick = handler;
+  return element;
+}
+
+function counts(items, key) {
+  const result = new Map();
+  for (const item of items) {
+    for (const name of item[key]) result.set(name, (result.get(name) || 0) + 1);
+  }
+  return [...result].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'zh-CN'));
+}
+
+function filterBy(key, name = null) {
+  if (key !== view) expanded = false;
+  view = key;
+  facet = name;
+  for (const control of viewButtons) {
+    control.setAttribute('aria-pressed', String(control.dataset.view === view));
+  }
+  list();
+}
+
+for (const control of viewButtons) control.onclick = () => filterBy(control.dataset.view);
+
+function list() {
+  const query = $('#filter').value.trim().toLowerCase();
+  const items = $('#items');
+  const filters = $('#facets');
+  const all = entries();
+  const matched = all.filter(post =>
+    [post.title, post.slug, ...post.tags, ...post.categories].join(' ').toLowerCase().includes(query)
+  );
+  filters.hidden = view === 'timeline';
+  filters.replaceChildren();
+  if (!filters.hidden) {
+    const groups = counts(matched, view);
+    if (matched.some(post => !post[view].length)) {
+      groups.push(['', matched.filter(post => !post[view].length).length]);
+    }
+    if (facet !== null && !groups.some(([name]) => name === facet)) facet = null;
+    const collapse = view === 'tags' && groups.length > 8;
+    const options = collapse && !expanded ? groups.slice(0, 8) : groups;
+    if (facet !== null && !options.some(([name]) => name === facet)) {
+      options.push(groups.find(([name]) => name === facet));
+    }
+    for (const [name, total] of [[null, matched.length], ...options]) {
+      const label = name ?? '全部';
+      const display = label || (view === 'tags' ? '无标签' : '未分类');
+      const control = button(display, () => filterBy(view, name), facet === name);
+      const count = document.createElement('small');
+      count.textContent = total;
+      control.append(count);
+      filters.append(control);
+    }
+    if (collapse) {
+      const toggle = button(expanded ? '收起标签' : '全部标签（' + groups.length + '）', () => {
+        expanded = !expanded;
+        list();
+        filters.querySelector('.expand').focus({preventScroll: true});
+      });
+      toggle.className = 'expand';
+      toggle.setAttribute('aria-expanded', String(expanded));
+      filters.append(toggle);
+    }
+  }
+  const visible = matched.filter(post => facet === null || (facet ? post[view].includes(facet) : !post[view].length));
+  const draftCount = visible.filter(post => post.draft).length;
+  $('#summary').textContent = visible.length + ' 篇文章' + (draftCount ? ' · ' + draftCount + ' 篇本机草稿' : '');
+  items.replaceChildren();
+  let year;
+  for (const post of visible) {
+    const day = post.day.replaceAll('-', '.');
+    const currentYear = /^\d{4}/.test(day) ? day.slice(0, 4) : '待部署';
+    if (view === 'timeline' && currentYear !== year) {
+      year = currentYear;
+      const heading = document.createElement('h2');
+      heading.textContent = year;
+      items.append(heading);
+    }
+    const item = document.createElement('article');
+    const date = document.createElement('time');
+    date.textContent = view === 'timeline' && currentYear !== '待部署' ? day.slice(5) : day;
+    const title = button(post.title || '未命名文章', () => run(() => openPost(post.slug)));
+    title.className = 'post-title';
+    const meta = document.createElement('div');
+    meta.className = 'post-terms';
+    for (const key of ['categories', 'tags']) {
+      for (const name of post[key]) {
+        const label = key === 'tags' ? '#' + name : name;
+        const tag = button(label, () => filterBy(key, name));
+        tag.className = key;
+        meta.append(tag);
+      }
+    }
+    if (post.draft) {
+      const draft = document.createElement('span');
+      draft.className = 'draft';
+      draft.textContent = '本机草稿';
+      meta.prepend(draft);
+    }
+    item.append(date, title, meta);
     items.append(item);
   }
-  if (!items.children.length) items.textContent = term ? '没有匹配的文章，请试试其他关键词。' : '暂无文章，点击“写文章”开始创作。';
+  if (!visible.length) items.textContent = query || facet !== null ? '没有匹配的文章。' : '暂无文章，点击“写文章”开始创作。';
+}
+
+function setupPicker(picker) {
+  const key = picker.dataset.field;
+  const input = picker.querySelector('input[type=search]');
+  const choices = picker.querySelector('.choices');
+  const selected = picker.querySelector('.selected');
+  const field = fields[key];
+  const known = counts(entries(), key).map(([name]) => name);
+  const values = terms(field.value);
+  const label = key === 'tags' ? '标签' : '分类';
+  const equivalent = (a, b) => a.toLowerCase() === b.toLowerCase();
+
+  function setTerm(value, add) {
+    if (add) values.push(value);
+    else values.splice(values.indexOf(value), 1);
+    field.value = values.join('，');
+    form.dataset.dirty = 'true';
+    input.value = '';
+    render();
+    input.focus();
+  }
+
+  function render() {
+    selected.replaceChildren();
+    for (const value of values) {
+      const remove = button(value + ' ×', () => setTerm(value, false));
+      remove.setAttribute('aria-label', '移除' + label + ' ' + value);
+      selected.append(remove);
+    }
+    const query = input.value.trim();
+    const names = [...values, ...known.filter(name => !values.some(value => equivalent(name, value)))];
+    choices.replaceChildren();
+    for (const name of names.filter(name => name.toLowerCase().includes(query.toLowerCase()))) {
+      const active = values.includes(name);
+      choices.append(button(name, () => setTerm(name, !active), active));
+    }
+    if (query && !names.some(name => equivalent(name, query))) {
+      const add = button('添加「' + query + '」', () => setTerm(query, true));
+      add.className = 'create';
+      add.disabled = /[,，]/.test(query) || !/[\p{L}\p{N}_]/u.test(query);
+      choices.prepend(add);
+    }
+    if (!choices.children.length) choices.textContent = '输入名称即可添加' + label + '。';
+  }
+
+  input.oninput = render;
+  input.onkeydown = event => {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (!input.value.trim()) return;
+    const match = [...choices.querySelectorAll('button')].find(control =>
+      control.classList.contains('create') || equivalent(control.textContent, input.value.trim()));
+    if (match && match.getAttribute('aria-pressed') !== 'true') match.click();
+  };
+  render();
 }
 
 $('#signin').onsubmit = event => {
@@ -114,13 +294,15 @@ $('#signin').onsubmit = event => {
     const files = await request(repo + '/contents/content?ref=' + head);
     const response = await fetch('/search.json', {cache: 'no-store'});
     const catalog = response.ok ? await response.json() : [];
-    posts = files.filter(file => file.name.endsWith('.md'))
-      .map(file => {
-        const slug = file.name.slice(0, -3);
-        const url = '/posts/' + slug + '/';
-        return catalog.find(post => post.url === url) || {url, title: slug, day: '待部署'};
-      })
-      .sort((a, b) => b.day.localeCompare(a.day));
+    const sources = files.filter(file => file.name.endsWith('.md'));
+    posts = await Promise.all(sources.map(async file => {
+      const slug = file.name.slice(0, -3);
+      const url = '/posts/' + slug + '/';
+      const published = catalog.find(post => post.url === url);
+      if (published) return published;
+      const metadata = parsePost(await read('content/' + file.name)).meta;
+      return {...metadata, url, day: metadata.date.slice(0, 10)};
+    }));
     show('library');
     list();
   });
@@ -141,6 +323,12 @@ function openEditor(isProfile) {
   show('editor');
 }
 
+function parsePost(source) {
+  const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
+  if (!match) throw new Error('文章格式无效，请在 GitHub 检查元数据。');
+  return {meta: JSON.parse(match[1]), body: match[2].trimStart()};
+}
+
 async function openPost(slug) {
   const draft = slug && JSON.parse(localStorage.getItem(drafts + slug));
   const existing = posts.some(post => post.url === '/posts/' + slug + '/');
@@ -148,10 +336,9 @@ async function openPost(slug) {
   editing = {};
   if (existing) {
     const source = await read('content/' + slug + '.md');
-    const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-    if (!match) throw new Error('文章格式无效，请在 GitHub 检查元数据。');
-    editing = JSON.parse(match[1]);
-    body = match[2].trimStart();
+    const post = parsePost(source);
+    editing = post.meta;
+    body = post.body;
   }
   openEditor(false);
   images = draft?.images || [];
@@ -161,7 +348,11 @@ async function openPost(slug) {
   fields.date.value = draft?.date || editing.date?.slice(0, 10) || new Date().toLocaleDateString('sv-SE');
   fields.body.value = draft?.body ?? body;
   for (const key of ['tags', 'categories']) {
-    fields[key].value = draft?.[key] ?? editing[key]?.join('，') ?? '';
+    fields[key].value = terms(draft?.[key] ?? editing[key]).join('，');
+  }
+  for (const picker of document.querySelectorAll('.picker')) {
+    picker.querySelector('details').open = false;
+    setupPicker(picker);
   }
   if (draft && draft.head !== head && existing) {
     notice.textContent = '草稿保存后仓库有更新，请核对原文再发布。';
@@ -197,7 +388,9 @@ $('#back').onclick = () => {
   list();
 };
 
-form.oninput = () => form.dataset.dirty = 'true';
+form.oninput = event => {
+  if (!event.target.matches('.picker input[type=search]')) form.dataset.dirty = 'true';
+};
 window.addEventListener('beforeunload', event => {
   if (!form.hidden && form.matches('[data-dirty]')) event.preventDefault();
 });
@@ -270,10 +463,6 @@ async function commit(files, message) {
   tree = next.sha;
 }
 
-function terms(input) {
-  return [...new Set(input.split(/[,，]/).map(s => s.trim()).filter(Boolean))];
-}
-
 form.onsubmit = event => {
   event.preventDefault();
   const data = Object.fromEntries(new FormData(form));
@@ -315,6 +504,8 @@ form.onsubmit = event => {
       localStorage.removeItem(drafts + slug);
       posts = posts.filter(post => post.url !== url);
       posts.unshift({...metadata, day: date, url});
+      $('#filter').value = '';
+      filterBy('timeline');
     }
     delete form.dataset.dirty;
     show('library');

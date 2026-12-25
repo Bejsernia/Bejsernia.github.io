@@ -24,17 +24,74 @@ legend { font-weight: 600; padding: 0 .5rem }
 .link-row label { margin: .5rem 0 }
 .link-row button { margin-bottom: .5rem }
 #addLink { color: var(--accent); font-weight: 550 }
-#items button { display: block; width: 100%; text-align: left; border-bottom: 1px solid var(--line); padding: 1rem 0 }
-#items small { display: block; color: var(--muted); margin-top: .25rem }
+.library-tools, .views, #facets, .post-terms, .selected, .choices {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+.library-tools { justify-content: space-between; margin: 1.6rem 0 1rem }
+#filter { width: min(100%, 20rem); margin: 0; padding: .55rem .85rem }
+.views { gap: .4rem }
+.views button { padding: 0 1rem; color: var(--muted); font-weight: 580; position: relative }
+.views button[aria-pressed="true"] { color: var(--ink) }
+.views button[aria-pressed="true"]::after {
+  content: ""; position: absolute; left: 12%; right: 12%; bottom: 0;
+  height: 3px; background: #ef531e; transform: skewX(-20deg);
+}
+#facets { padding: .65rem 0 1rem; gap: .45rem }
+#facets button, .choices button, .selected button {
+  padding: .4rem .7rem;
+  min-height: 36px;
+  background: var(--soft);
+  border-radius: var(--radius);
+  font-size: .9rem;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+#facets button[aria-pressed="true"], .choices button[aria-pressed="true"] { background: var(--ink); color: var(--paper) }
+#facets small { margin-left: .45rem; font-size: .84em; opacity: .83 }
+#facets .expand { background: transparent; color: var(--accent); font-weight: 550 }
+#summary { color: var(--muted); font-size: .9rem; margin: .9rem 0 }
+#items h2 { font-size: 1.35rem; font-variant-numeric: tabular-nums; margin-top: 1.65rem }
+#items article {
+  display: grid; grid-template-columns: 7rem minmax(0, 1fr);
+  align-items: start; padding: 1rem 0; border-bottom: 1px solid var(--line);
+}
+#items time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: .9rem; padding-top: .55rem }
+.post-title { text-align: left; font-weight: 580; overflow-wrap: anywhere; min-height: 40px }
+.post-terms { grid-column: 2; gap: .3rem 1rem; font-size: .87rem; color: var(--muted) }
+.post-terms button { min-height: 32px; overflow-wrap: anywhere }
+.post-terms button:hover { text-decoration: underline }
+.post-terms .categories { color: var(--accent); font-weight: 550 }
+.draft { color: #9c3816; background: #ffe6d9; border-radius: var(--radius); padding: .2rem .5rem }
+.picker { margin: 1rem 0 0; min-width: 0; padding: .75rem; align-self: start }
+.picker summary { cursor: pointer; color: var(--accent); padding: .35rem 0; font-size: .94rem }
+.picker input[type=search] { margin: .6rem 0; padding: .55rem .7rem }
+.selected:not(:empty) { margin-bottom: .55rem }
+.selected button { background: var(--ink); color: var(--paper) }
+.selected button:hover { background: var(--accent) }
+.choices { max-height: 15rem; overflow-y: auto; padding: .25rem; gap: .4rem }
+.choices .create { color: var(--accent); background: transparent; border: 1px dashed var(--accent) }
 .upload { cursor: pointer; color: var(--accent); margin: 0 }
 .upload input { width: 1px; height: 1px; opacity: 0; position: absolute }
 .upload:focus-within { outline: 2px solid var(--accent) }
 iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: white; margin-top: 1rem }
 @media (max-width: 640px) {
+  #filter { width: 100% }
+  .views { width: 100%; justify-content: space-between }
+  .library-tools { gap: 1rem }
+  #items article { grid-template-columns: 1fr }
+  #items time { padding: 0 }
+  .post-terms { grid-column: 1 }
+  .post-title { padding: .3rem 0 }
+  #facets button, .choices button, .selected button { min-height: 42px }
   .link-row { grid-template-columns: 1fr; gap: 0 }
   .link-row button { justify-self: end }
   .fields { grid-template-columns: 1fr }
   .admin-bar { gap: .8rem; font-size: .9rem }
   .admin-bar .primary { padding: .6rem }
-  #library .admin-bar h1 { width: 100% }
+  #library .admin-bar h1 { font-size: 1.35rem }
+  #library .admin-bar { gap: .55rem }
 }

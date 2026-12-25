@@ -208,7 +208,7 @@ def build():
     for i in range(1, (len(posts) + 4) // 5 + 1):
         page(f"/page/{i}/", "archive", posts=posts[(i - 1) * 5:i * 5], heading=f"文章 · 第 {i} 页",
              heading_en=f"Blog · Page {i}")
-    fields = ("title", "title_en", "url", "day", "text", "tags", "categories")
+    fields = ("title", "title_en", "url", "date", "day", "text", "tags", "categories")
     save("search.json", json.dumps([{k: p.get(k) for k in fields} for p in posts], ensure_ascii=False))
     save("research.json", json.dumps(papers, ensure_ascii=False))
     feeds(posts)
