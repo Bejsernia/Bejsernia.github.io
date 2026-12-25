@@ -1,8 +1,8 @@
 {
   "name": "Bejsernia",
   "author": "Wei Li",
-  "bio": "我研究如何从病理图像推断基因表达的空间分布，关注深度学习在肿瘤微环境和空间转录组学中的应用。这里也记录我在服务器、网络和科研计算方面的实践。",
-  "bio_en": "I study how tissue morphology relates to the spatial distribution of gene expression. My work brings deep learning to spatial transcriptomics and the tumor microenvironment. I also write about servers, networking and research computing.",
+  "bio": "我目前在同济大学攻读生物学（生物信息学方向）博士学位，主要利用空间组学数据研究胚胎发育与癌症治疗，并致力于相关深度学习算法工具的开发。",
+  "bio_en": "I am currently a Ph.D. student in Biology (specializing in Bioinformatics) at Tongji University. My research focuses on leveraging spatial omics data to study embryonic development and cancer therapy, as well as developing deep learning algorithms and tools.",
   "github": "https://github.com/Bejsernia",
   "email": "kvis934@gmail.com",
   "links": [
