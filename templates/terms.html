@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="section-title"><h1>{{ heading }}</h1><a href="{{ prefix }}/posts/">{{ t('文章归档','Blog archive') }} {{ icon("arrow") }}</a></div>
+<div class="terms">
+  {% for term, matches in terms|dictsort %}
+    <a href="{{ prefix }}/{{ key }}/{{ term }}/">{{ label(matches.label) }} <small>{{ matches.posts|length }}</small></a>
+  {% endfor %}
+</div>
+{% endblock %}

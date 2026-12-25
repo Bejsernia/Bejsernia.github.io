@@ -1,0 +1,36 @@
+{
+  "posts": {
+    "dl2023": "Deep Learning Notes, 2023",
+    "giffgaff": "Getting Started with Giffgaff",
+    "gurudatarecovery": "Guru Data Recovery: Email Records from 2018",
+    "hist": "HiST",
+    "hugo": "Hugo",
+    "oracle-cloud-a1": "Oracle Cloud A1 in Osaka: Automation with WSL and Ubuntu Setup",
+    "oracle-cloud-free-account": "Oracle Cloud Free Accounts, A1 Capacity and PAYG Upgrades",
+    "panguxserver": "Fixing X11 and Desktop Issues on Pangu",
+    "qwrt": "Configuring QWRT on the Xiaomi AX3000T",
+    "siderouter": "OpenWrt with an iStoreOS Side Router: Setup and Lessons Learned",
+    "tailscale": "Tailscale",
+    "tailscale-peer-relay": "Deploying a Tailscale Peer Relay on an Oracle Cloud VPS in Osaka"
+  },
+  "terms": {
+    "笔记": "Notes",
+    "海外服务": "International services",
+    "记录": "Logs",
+    "经验": "Guides",
+    "网络": "Networking",
+    "网站": "Web",
+    "学术": "Research",
+    "保号": "Number retention",
+    "博客": "Blog",
+    "服务器": "Servers",
+    "服务器管理": "Server administration",
+    "路由器": "Routers",
+    "内网穿透": "Tunneling",
+    "旁路由": "Side router",
+    "深度学习": "Deep learning",
+    "数据恢复": "Data recovery",
+    "我的论文": "My papers",
+    "SIM卡": "SIM cards"
+  }
+}

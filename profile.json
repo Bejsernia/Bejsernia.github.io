@@ -1,0 +1,22 @@
+{
+  "name": "Bejsernia",
+  "author": "Wei Li",
+  "bio": "我研究如何从病理图像推断基因表达的空间分布，关注深度学习在肿瘤微环境和空间转录组学中的应用。这里也记录我在服务器、网络和科研计算方面的实践。",
+  "bio_en": "I study how tissue morphology relates to the spatial distribution of gene expression. My work brings deep learning to spatial transcriptomics and the tumor microenvironment. I also write about servers, networking and research computing.",
+  "github": "https://github.com/Bejsernia",
+  "email": "kvis934@gmail.com",
+  "links": [
+    {
+      "label": "Google Scholar",
+      "url": "https://scholar.google.com/citations?user=Ia_gQ20AAAAJ&hl=en"
+    },
+    {
+      "label": "ORCID",
+      "url": "https://orcid.org/0009-0002-5746-9689"
+    },
+    {
+      "label": "ResearchGate",
+      "url": "https://www.researchgate.net/profile/Wei-Li-741"
+    }
+  ]
+}

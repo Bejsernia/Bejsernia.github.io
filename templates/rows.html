@@ -1,0 +1,10 @@
+{% for post in posts %}
+  <article class="row">
+    <time datetime="{{ post.date }}">{{ post.day }}</time>
+    <h3><a href="{{ prefix }}{{ post.url }}">{{ t(post.title,post.title_en) }}</a></h3>
+    <div class="categories">
+      {% for category in post.categories %}<a href="{{ prefix }}/categories/{{ category|slug }}/">{{ label(category) }}</a>{% endfor %}
+    </div>
+    <span class="row-arrow">{{ icon("arrow") }}</span>
+  </article>
+{% endfor %}

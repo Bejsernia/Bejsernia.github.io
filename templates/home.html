@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+{% include "profile.html" %}
+<section class="block">
+  <div class="section-title">
+    <h2>{{ t('研究成果','Research') }}</h2>
+    <a href="{{ prefix }}/research/">{{ t('全部研究','All research') }} {{ icon("arrow") }}</a>
+  </div>
+  {% include "projects.html" %}
+</section>
+<section class="block">
+  <div class="section-title">
+    <h2>{{ t('最新文章','Latest posts') }}</h2>
+    <a href="{{ prefix }}/posts/">{{ t('全部文章','All posts') }} {{ icon("arrow") }}</a>
+  </div>
+  {% include "rows.html" %}
+  {% if not posts %}<p class="empty">{{ t('暂无文章。','No posts yet.') }}</p>{% endif %}
+</section>
+{% endblock %}

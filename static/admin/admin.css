@@ -1,0 +1,40 @@
+main.wrap, .admin-bar.wrap { max-width: 900px }
+.admin-bar { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding: 1.25rem 0; border-bottom: 1px solid var(--line) }
+.admin-bar > :first-child { margin-right: auto }
+#login { max-width: 520px; margin: 5vh auto 0 }
+h1 { font-size: clamp(1.6rem, 4vw, 2.3rem) }
+#login p { margin: 1rem 0; color: var(--muted) }
+label { margin: 1.2rem 0; display: block; font-weight: 550 }
+input, textarea { display: block; width: 100%; margin-top: .5rem; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: .7rem; font-weight: 400 }
+textarea { resize: vertical; line-height: 1.7 }
+input:read-only { color: var(--muted) }
+.primary { background: var(--accent); color: var(--paper); padding: .65rem 1.2rem; border-radius: var(--radius); font-weight: 600 }
+.primary:hover { color: var(--paper); opacity: .9 }
+button { min-height: 44px }
+#signin .primary { width: 100% }
+#login .links { margin-top: 1.25rem }
+#notice { margin: 1rem 0; color: var(--accent); text-align: center; position: sticky; top: .5rem; z-index: 1 }
+#notice:not(:empty) { padding: .65rem 1rem; background: var(--soft); border-radius: var(--radius) }
+#notice.error { color: #992f22; background: #ffe6df }
+.fields { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem }
+.fields label { margin: .6rem 0 }
+fieldset { border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem }
+legend { font-weight: 600; padding: 0 .5rem }
+.link-row { display: grid; grid-template-columns: 1fr 2fr auto; gap: 1rem; align-items: end }
+.link-row label { margin: .5rem 0 }
+.link-row button { margin-bottom: .5rem }
+#addLink { color: var(--accent); font-weight: 550 }
+#items button { display: block; width: 100%; text-align: left; border-bottom: 1px solid var(--line); padding: 1rem 0 }
+#items small { display: block; color: var(--muted); margin-top: .25rem }
+.upload { cursor: pointer; color: var(--accent); margin: 0 }
+.upload input { width: 1px; height: 1px; opacity: 0; position: absolute }
+.upload:focus-within { outline: 2px solid var(--accent) }
+iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: white; margin-top: 1rem }
+@media (max-width: 640px) {
+  .link-row { grid-template-columns: 1fr; gap: 0 }
+  .link-row button { justify-self: end }
+  .fields { grid-template-columns: 1fr }
+  .admin-bar { gap: .8rem; font-size: .9rem }
+  .admin-bar .primary { padding: .6rem }
+  #library .admin-bar h1 { width: 100% }
+}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block body %}
+<article class="reader paper">
+  <a class="link" href="{{ prefix }}/research/">{{ t('全部研究','All research') }}</a>
+  <h1>{{ heading }}</h1>
+  {% if not en %}<p class="original" lang="en">{{ paper.title_en }}</p>{% endif %}
+  <p class="authors" lang="en">{{ paper.authors }}</p>
+  <p class="journal"><strong>{{ paper.journal }}</strong> · {{ paper.year }} · {{ paper.volume }} · {{ paper.article }}</p>
+  {% include "paper-links.html" %}
+  <div class="prose">{{ sections[0]|safe }}</div>
+  {% if paper.results %}
+    <figure class="data">
+      <figcaption>{{ t('五种癌症的平均 Pearson 相关系数','Mean Pearson correlation by cancer type') }}</figcaption>
+      <div class="comparison">
+        <span>HiST</span>
+        <button aria-pressed="false" type="button" id="compare" hidden>{{ t('对比 EGNv2','Compare with EGNv2') }}</button>
+      </div>
+      {% for zh, english, score, baseline in paper.results %}
+        <div class="score">
+          <span>{{ t(zh,english) }}</span>
+          <meter min="0" max="1" value="{{ score }}" aria-label="HiST · {{ t(zh,english) }}"></meter>
+          <strong>{{ score }}</strong>
+        </div>
+        <div class="score baseline" hidden>
+          <span>EGNv2</span>
+          <meter min="0" max="1" value="{{ baseline }}" aria-label="EGNv2 · {{ t(zh,english) }}"></meter>
+          <strong>{{ baseline }}</strong>
+        </div>
+      {% endfor %}
+      <p>{{ t('数据来自论文图 3a。每种癌症分别进行留一法交叉验证，比较预测与实测的空间基因表达。','Source: Figure 3a. Leave-one-out cross-validation compared predicted and measured spatial expression within each cancer type.') }}</p>
+    </figure>
+  {% endif %}
+  {% if sections|length > 1 %}<div class="prose">{{ sections[1]|safe }}</div>{% endif %}
+  <div class="citation"><a href="https://doi.org/{{ paper.doi }}">DOI {{ paper.doi }} {{ icon('external') }}</a></div>
+</article>
+{% endblock %}

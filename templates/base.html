@@ -1,0 +1,66 @@
+{% macro icon(name) -%}
+<svg aria-hidden="true" class="{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icons[name]|safe }}</svg>
+{%- endmacro %}
+{% macro mark(name) -%}
+{% if name in brands.values() or name in ['doi','pubmed'] %}
+  <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">{{ icons[name]|safe }}</svg>
+{% else %}{{ icon("external") }}{% endif %}
+{%- endmacro %}
+<!doctype html>
+<html lang="{{ t('zh-CN','en') }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ t(paper.summary,paper.summary_en) if paper else (post.excerpt if post else bio) }}">
+  <title>{{ heading ~ ' · ' if heading else '' }}{{ title }}</title>
+  <link rel="canonical" href="{{ base }}{{ prefix }}{{ url }}">
+  <link rel="alternate" hreflang="zh-CN" href="{{ base }}{{ url }}">
+  <link rel="alternate" hreflang="en" href="{{ base }}/en{{ url }}">
+  <link rel="alternate" type="application/rss+xml" href="/rss.xml" title="{{ title }}">
+  <link rel="alternate" type="application/atom+xml" href="/atom.xml" title="{{ title }}">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <link rel="preload" href="/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/site.css">
+  {% if post %}<link rel="stylesheet" href="/code.css">{% endif %}
+  <script src="/site.js" defer></script>
+  {% if url == '/' %}<script src="/section.js" type="module"></script>{% endif %}
+</head>
+<body>
+  <a class="skip" href="#main">{{ t('跳到正文','Skip to content') }}</a>
+  <header class="wrap top" id="top">
+    <a class="brand" href="{{ prefix }}/">{{ profile.name }}</a>
+    <nav aria-label="{{ t('主导航','Main navigation') }}">
+      {% for href,name in [('/', t('首页','Home')),('/research/',t('研究','Research')),('/posts/',t('文章','Blog'))] %}
+        <a href="{{ prefix }}{{ href }}" {% if url == href or (href != '/' and url.startswith(href)) %}aria-current="page"{% endif %}>{{ name }}</a>
+      {% endfor %}
+    </nav>
+    <div class="actions">
+      <a class="language" lang="{{ t('en','zh-CN') }}" href="{{ other }}" aria-label="{{ t('Switch to English','切换到中文') }}">{{ t('EN','中文') }}</a>
+      <button class="icon" id="search" aria-label="{{ t('搜索','Search') }}" title="{{ t('搜索','Search') }}">{{ icon("search") }}</button>
+      <button class="icon" id="theme" aria-label="{{ t('深色模式','Dark mode') }}" title="{{ t('切换明暗模式','Toggle dark mode') }}" aria-pressed="false">{{ icon("moon") }}{{ icon("sun") }}</button>
+    </div>
+  </header>
+  <main class="wrap" id="main">{% block body %}{% endblock %}</main>
+  <footer class="wrap foot">
+    <span>© {{ year }} {{ profile.name }} · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh">CC BY-NC-SA 4.0</a></span>
+    <nav aria-label="{{ t('更多链接','More links') }}">
+      <a href="/rss.xml">RSS</a><a href="{{ profile.github }}">GitHub</a><a href="mailto:{{ profile.email }}">{{ t('邮箱','Email') }}</a><a href="/admin/">{{ t('管理','Admin') }}</a>
+    </nav>
+  </footer>
+  <a href="#top" class="icon back-top" aria-label="{{ t('返回顶部','Back to top') }}" hidden>{{ icon("up") }}</a>
+  <dialog id="search-panel" aria-label="{{ t('搜索','Search') }}">
+    <div class="searchbar">
+      {{ icon("search") }}
+      <input type="search" aria-label="{{ t('搜索','Search') }}" placeholder="{{ t('搜索论文、文章或标签','Search papers, posts and tags') }}" autocomplete="off">
+      <button class="icon" aria-label="{{ t('关闭搜索','Close search') }}">{{ icon("close") }}</button>
+    </div>
+    <p role="status"></p>
+    <button class="retry" hidden>{{ t('重新加载','Retry') }}</button>
+    <div class="results"></div>
+  </dialog>
+  <template id="copy-template">
+    <button class="copy" type="button">{{ icon("copy") }}<span aria-live="polite">{{ t('复制代码','Copy code') }}</span></button>
+  </template>
+</body>
+</html>

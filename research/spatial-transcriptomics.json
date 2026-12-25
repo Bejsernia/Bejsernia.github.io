@@ -1,0 +1,41 @@
+{
+  "title": "从组织切片重建肿瘤空间转录组",
+  "title_en": "HiST: Histological Images Reconstruct Tumor Spatial Transcriptomics via MultiScale Fusion Deep Learning",
+  "journal": "Advanced Science",
+  "year": 2026,
+  "volume": "13(13)",
+  "article": "e14351",
+  "doi": "10.1002/advs.202514351",
+  "pmid": "41487073",
+  "repository": "https://github.com/Yelab2020/HiST",
+  "authors": "Wei Li, Dong Zhang, Eryu Peng, Shijun Shen, Hamid Alinejad-Rokny, Yao Liu, Junke Zheng, Cizhong Jiang, Youqiong Ye",
+  "summary": "同一张切片上，肿瘤核心与边缘的基因表达有何差异？我们将常规 H&E 染色图像与空间转录组数据配对，学习组织形态与局部基因表达之间的关系。",
+  "summary_en": "How does gene expression differ between the core and the edge of a tumor? We paired routine H&E images with spatial transcriptomics data to learn how local tissue structure relates to gene expression.",
+  "results": [
+    [
+      "乳腺癌",
+      "Breast cancer",
+      0.83, 0.41
+    ],
+    [
+      "结直肠癌",
+      "Colorectal cancer",
+      0.62, 0.34
+    ],
+    [
+      "肝细胞癌",
+      "Hepatocellular carcinoma",
+      0.63, 0.29
+    ],
+    [
+      "肾透明细胞癌",
+      "Clear cell renal carcinoma",
+      0.68, 0.19
+    ],
+    [
+      "卵巢癌",
+      "Ovarian cancer",
+      0.79, 0.22
+    ]
+  ]
+}

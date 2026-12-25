@@ -1,0 +1,25 @@
+<section class="intro">
+  <div class="bio">
+    <h1>{{ profile.author }}</h1>
+    <p>{{ bio }}</p>
+    <nav class="profiles" aria-label="{{ t('学术主页与联系方式','Academic profiles and contact') }}">
+      {% for item in profile.links %}
+        <a href="{{ item.url }}" aria-label="{{ item.label }}">
+          {{ mark(brands.get(item.label|lower)) }}<span>{{ item.label }}</span>
+        </a>
+      {% endfor %}
+      <a href="{{ profile.github }}" aria-label="GitHub">{{ mark("github") }}<span>GitHub</span></a>
+      <a href="mailto:{{ profile.email }}" aria-label="{{ t('邮箱','Email') }}">{{ mark("email") }}<span>{{ t('邮箱','Email') }}</span></a>
+    </nav>
+  </div>
+  <figure class="print">
+    <div class="stack" role="group" aria-label="{{ t('小鼠脑冠状切片的空间配准示意。由下至上为 H&E、空间转录组、空间代谢组。','Illustrative registration of a coronal mouse brain section. From bottom to top: H&E, spatial transcriptomics and spatial metabolomics.') }}">
+      <div class="plane he">
+        <img src="/images/brain.webp" alt="{{ t('H&E 染色脑切片示意图','Illustrated H&E brain section') }}" width="1280" height="640" fetchpriority="high">
+      </div>
+      <div class="plane transcriptome" aria-hidden="true"><canvas width="1200" height="600"></canvas></div>
+      <div class="plane metabolome" aria-hidden="true"><canvas width="160" height="80"></canvas></div>
+      <div class="tracks" hidden></div>
+    </div>
+  </figure>
+</section>

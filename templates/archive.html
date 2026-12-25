@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="section-title">
+  <h1>{{ heading }}</h1>
+  <div class="links"><a href="{{ prefix }}/categories/">{{ t('分类','Categories') }}</a><a href="{{ prefix }}/tags/">{{ t('标签','Tags') }}</a></div>
+</div>
+{% include "rows.html" %}
+{% if not posts %}<p class="empty">{{ t('暂无文章。','No posts yet.') }}</p>{% endif %}
+{% endblock %}

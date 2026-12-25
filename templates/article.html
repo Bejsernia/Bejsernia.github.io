@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<article class="reader">
+  <header>
+    <div class="meta">
+      <time datetime="{{ post.date }}">{{ post.day }}</time>
+      {% if post.lastmod %}<span>{{ t('更新于','Updated') }} {{ post.lastmod[:10] }}</span>{% endif %}
+      {% for category in post.categories %}<a href="{{ prefix }}/categories/{{ category|slug }}/">{{ label(category) }}</a>{% endfor %}
+      <span>{{ post.minutes }} {{ t('分钟阅读','min read') }}</span>
+    </div>
+    <h1>{{ heading }}</h1>
+    {% if en %}<p class="original">Original post · <span lang="{{ 'en' if post.slug == 'hist' else 'zh-CN' }}">{{ post.title }}</span></p>{% endif %}
+  </header>
+  {% if post.headings|length > 2 and not '目录' in post.headings|map(attribute=1) and 'table-of-contents' not in post.html %}
+    <details class="toc">
+      <summary>{{ t('文章目录','Contents') }}</summary>
+      {% for id,title in post.headings %}<a href="#{{ id }}">{{ title }}</a>{% endfor %}
+    </details>
+  {% endif %}
+  <div class="prose" lang="{{ 'en' if post.slug == 'hist' else 'zh-CN' }}">{{ post.html|safe }}</div>
+  <div class="terms">{% for tag in post.tags %}<a href="{{ prefix }}/tags/{{ tag|slug }}/">#{{ label(tag) }}</a>{% endfor %}</div>
+  <div class="article-actions">
+    <a href="{{ prefix }}/fedishare.html#title={{ heading|urlencode }}&amp;url={{ (base ~ prefix ~ post.url)|urlencode }}">Mastodon {{ icon("external") }}</a>
+    <button id="share" hidden>{{ t('分享文章','Share') }}</button>
+  </div>
+  {% if related %}
+    <section class="related">
+      <h2>{{ t('相关文章','Related posts') }}</h2>
+      {% for item in related %}<a href="{{ prefix }}{{ item.url }}">{{ t(item.title,item.title_en) }} {{ icon("arrow") }}</a>{% endfor %}
+    </section>
+  {% endif %}
+  <nav class="neighbors" aria-label="{{ t('相邻文章','Adjacent posts') }}">
+    {% if newer %}<a href="{{ prefix }}{{ newer.url }}"><small>{{ t('上一篇','Previous') }}</small>{{ t(newer.title,newer.title_en) }}</a>{% endif %}
+    {% if older %}<a href="{{ prefix }}{{ older.url }}"><small>{{ t('下一篇','Next') }}</small>{{ t(older.title,older.title_en) }}</a>{% endif %}
+  </nav>
+</article>
+<dialog id="zoom" aria-label="{{ t('查看图片','View image') }}">
+  <button class="icon" aria-label="{{ t('关闭图片','Close image') }}">{{ icon("close") }}</button>
+  <img alt="">
+</dialog>
+{% endblock %}

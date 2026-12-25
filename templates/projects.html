@@ -1,0 +1,15 @@
+{% for paper in papers %}
+  <article class="project">
+    <div class="paper-meta">
+      <span>{{ paper.journal }}</span>
+      <time datetime="{{ paper.year }}">{{ paper.year }}</time>
+    </div>
+    <div class="paper-info">
+      <h3><a href="{{ prefix }}{{ paper.url }}">{{ t(paper.title,paper.title_en) }}</a></h3>
+      <p>{{ t(paper.summary,paper.summary_en) }}</p>
+      {% include "paper-links.html" %}
+    </div>
+  </article>
+{% else %}
+  <p class="empty">{{ t('暂无研究成果。','No publications yet.') }}</p>
+{% endfor %}

@@ -1,0 +1,8 @@
+<div class="paper-links">
+  {% if not url.startswith('/research/' ~ paper.slug ~ '/') %}
+    <a class="read-paper" href="{{ prefix }}{{ paper.url }}">{{ t('论文介绍','Read overview') }} {{ icon("arrow") }}</a>
+  {% endif %}
+  <a href="https://doi.org/{{ paper.doi }}" title="{{ paper.doi }}">DOI {{ icon("external") }}</a>
+  <a href="https://pubmed.ncbi.nlm.nih.gov/{{ paper.pmid }}/">PMID {{ paper.pmid }} {{ icon("external") }}</a>
+  <a href="{{ paper.repository }}">{{ mark("github") }} GitHub</a>
+</div>
