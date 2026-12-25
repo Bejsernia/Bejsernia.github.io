@@ -1,17 +1,33 @@
-const theme = document.querySelector('#theme');
-const root = document.documentElement;
-const en = root.lang === 'en';
+const en = document.documentElement.lang === 'en';
 const t = (zh, english) => en ? english : zh;
-const preferred = matchMedia('(prefers-color-scheme: dark)');
-let stored;
-try { stored = localStorage.getItem('theme'); } catch {}
-root.dataset.theme = stored || (preferred.matches ? 'dark' : 'light');
-theme.setAttribute('aria-pressed', root.dataset.theme === 'dark');
-theme.onclick = () => {
-  root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
-  theme.setAttribute('aria-pressed', root.dataset.theme === 'dark');
-  try { localStorage.setItem('theme', root.dataset.theme); } catch {}
-};
+
+const tabs = [...document.querySelectorAll('[data-swipe] a')];
+if (tabs.length) {
+  const current = tabs.findIndex(link => link.hasAttribute('aria-current'));
+  let start;
+  const passive = {passive: true};
+  document.addEventListener('touchstart', event => {
+    start = null;
+    if (event.touches.length !== 1 || event.target.closest('dialog, input, textarea, button, select, pre, .table-wrap')) return;
+    const {clientX: x, clientY: y} = event.touches[0];
+    // Leave the screen edges to the browser's history gestures.
+    if (x < 24 || x > innerWidth - 24 || window.visualViewport?.scale > 1) return;
+    start = {x, y, time: event.timeStamp};
+  }, passive);
+  document.addEventListener('touchmove', event => {
+    if (start && (event.touches.length !== 1 || Math.abs(event.touches[0].clientY - start.y) > 42)) start = null;
+  }, passive);
+  document.addEventListener('touchcancel', () => { start = null; }, passive);
+  document.addEventListener('touchend', event => {
+    if (!start || event.touches.length || event.timeStamp - start.time > 650 || !getSelection().isCollapsed) return;
+    const dx = event.changedTouches[0].clientX - start.x;
+    const dy = event.changedTouches[0].clientY - start.y;
+    start = null;
+    if (Math.abs(dx) < Math.max(64, innerWidth * .16) || Math.abs(dx) < Math.abs(dy) * 2) return;
+    const next = tabs[current + Math.sign(dx)];
+    if (next) location.assign(next.href);
+  }, passive);
+}
 
 const dialog = document.querySelector('#search-panel');
 const query = dialog.querySelector('input');

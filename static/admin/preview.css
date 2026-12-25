@@ -1,3 +1,7 @@
+:root { color-scheme: light; background: #fbfaf6; color: #142a43 }
 body { font: 16px/1.8 sans-serif; overflow-wrap: anywhere; padding: 1rem }
 img { max-width: 100%; height: auto }
 pre { overflow: auto; background: #f2f2f2; padding: 1rem }
+:root[data-theme="dark"] { color-scheme: dark; background: #101c2a; color: #edf3fb }
+[data-theme="dark"] pre { background: #1c2b3d }
+[data-theme="dark"] a { color: #92c4ff }

@@ -1,0 +1,6 @@
+{% macro icon(name) -%}
+<svg aria-hidden="true" class="{{ name }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{{ icons[name]|safe }}</svg>
+{%- endmacro %}
+{% macro theme_button(label) -%}
+<button type="button" class="icon" id="theme" aria-label="{{ label }}" title="{{ label }}" aria-pressed="false">{{ icon("moon") }}{{ icon("sun") }}</button>
+{%- endmacro %}

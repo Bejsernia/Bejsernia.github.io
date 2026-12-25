@@ -174,6 +174,7 @@ def build():
     if OUTPUT.exists():
         shutil.rmtree(OUTPUT)
     shutil.copytree(ROOT / "static", OUTPUT)
+    save("admin/index.html", ENV.get_template("admin.html").render())
     save("code.css", HtmlFormatter(style="native").get_style_defs(".codehilite"))
     save(".nojekyll", "")
     page("/", "home", posts=posts[:5], papers=papers[:3])

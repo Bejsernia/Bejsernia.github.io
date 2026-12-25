@@ -9,7 +9,6 @@ let token, head, tree, editing, profile;
 let images = [];
 let posts = [];
 let busy = false;
-try { document.documentElement.dataset.theme = localStorage.getItem('theme') || 'light'; } catch {}
 
 async function request(path, data, method = 'POST') {
   const response = await fetch('https://api.github.com' + path, {
@@ -465,11 +464,21 @@ $('#image').onchange = event => {
   });
 };
 
+const frame = $('iframe');
+let previewHtml;
+function renderPreview() {
+  const theme = document.documentElement.dataset.theme;
+  frame.srcdoc = '<html data-theme="' + theme + '"><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: \'self\'; style-src \'self\'"><link rel="stylesheet" href="/admin/preview.css">' + previewHtml;
+}
+new MutationObserver(() => {
+  if (!frame.hidden) renderPreview();
+}).observe(document.documentElement, {attributeFilter: ['data-theme']});
+
 $('#preview').onclick = () => run(async () => {
   let html = await request('/markdown', {text: fields.body.value, mode: 'gfm'});
   for (const img of images) html = html.replaceAll('/' + img.path, img.data);
-  const frame = $('iframe');
-  frame.srcdoc = '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: \'self\'; style-src \'self\'"><link rel="stylesheet" href="/admin/preview.css">' + html;
+  previewHtml = html;
+  renderPreview();
   frame.hidden = false;
   notice.textContent = '这是 GitHub Markdown 预览，发布后的排版以博客为准。';
 });

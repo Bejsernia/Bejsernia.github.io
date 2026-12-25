@@ -1,6 +1,8 @@
 main.wrap, .admin-bar.wrap { max-width: 900px }
 .admin-bar { display: flex; align-items: center; gap: 1.25rem; flex-wrap: wrap; padding: 1.25rem 0; border-bottom: 1px solid var(--line) }
 .admin-bar > :first-child { margin-right: auto }
+.admin-bar.wrap { gap: .7rem }
+.admin-bar.wrap a { min-height: 44px; display: inline-flex; align-items: center }
 #login { max-width: 520px; margin: 5vh auto 0 }
 h1 { font-size: clamp(1.6rem, 4vw, 2.3rem) }
 #login p { margin: 1rem 0; color: var(--muted) }
@@ -8,6 +10,7 @@ label { margin: 1.2rem 0; display: block; font-weight: 550 }
 input, textarea { display: block; width: 100%; margin-top: .5rem; border: 1px solid var(--line); background: var(--paper); border-radius: var(--radius); padding: .7rem; font-weight: 400 }
 textarea { resize: vertical; line-height: 1.7 }
 input:read-only { color: var(--muted) }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1 }
 .primary { position: relative; isolation: isolate; color: var(--paper); padding: .65rem 1.3rem; font-weight: 600 }
 .primary::before, .primary::after {
   content: ""; position: absolute; inset: 0; z-index: -1;
@@ -102,7 +105,9 @@ legend { font-weight: 600; padding: 0 .5rem }
 .upload { cursor: pointer; color: var(--accent); margin: 0 }
 .upload input { width: 1px; height: 1px; opacity: 0; position: absolute }
 .upload:focus-within { outline: 2px solid var(--accent) }
-iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: white; margin-top: 1rem }
+iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: var(--paper); margin-top: 1rem }
+[data-theme="dark"] #notice.error { color: #ffb59f; background: #452521 }
+[data-theme="dark"] .draft { color: #ffc1a1; background: #432b20 }
 @media (prefers-reduced-motion: no-preference) {
   #termDialog[open] { animation: cut-in 260ms var(--ease) }
   #editor:not([hidden]), #library:not([hidden]) { animation: admin-enter 220ms var(--ease) }
@@ -133,6 +138,8 @@ iframe { width: 100%; height: 60vh; border: 1px solid var(--line); background: w
   .link-row button { justify-self: end }
   .fields { grid-template-columns: 1fr }
   .admin-bar { gap: .8rem; font-size: .9rem }
+  .admin-bar.wrap { gap: .4rem }
+  .admin-bar.wrap .brand { font-size: 1.2rem }
   .admin-bar .primary { padding: .6rem }
   #library .admin-bar h1 { font-size: 1.35rem }
   #library .admin-bar { gap: .55rem }
