@@ -215,7 +215,7 @@ function list() {
   }
   const visible = matched.filter(post => facet === null || (facet ? post[view].includes(facet) : !post[view].length));
   const draftCount = visible.filter(post => post.draft).length;
-  $('#summary').textContent = visible.length + ' 篇文章' + (draftCount ? ' · ' + draftCount + ' 篇本机草稿' : '');
+  $('#summary').textContent = visible.length + ' 篇博客' + (draftCount ? ' · ' + draftCount + ' 篇本机草稿' : '');
   items.replaceChildren();
   let year;
   for (const post of visible) {
@@ -230,7 +230,7 @@ function list() {
     const item = document.createElement('article');
     const date = document.createElement('time');
     date.textContent = view === 'timeline' && currentYear !== '待部署' ? day.slice(5) : day;
-    const title = button(post.title || '未命名文章', () => run(() => openPost(post.slug)));
+    const title = button(post.title || '未命名博客', () => run(() => openPost(post.slug)));
     title.className = 'post-title';
     const meta = document.createElement('div');
     meta.className = 'post-terms';
@@ -251,7 +251,7 @@ function list() {
     item.append(date, title, meta);
     items.append(item);
   }
-  if (!visible.length) items.textContent = query || facet !== null ? '没有匹配的文章。' : '暂无文章，点击“写文章”开始创作。';
+  if (!visible.length) items.textContent = query || facet !== null ? '没有匹配的博客。' : '暂无博客，点击“写博客”开始创作。';
 }
 
 function setupPicker(picker) {
@@ -352,7 +352,7 @@ function openEditor(isProfile) {
 
 function parsePost(source) {
   const match = source.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!match) throw new Error('文章格式无效，请在 GitHub 检查元数据。');
+  if (!match) throw new Error('博客文件格式无效，请在 GitHub 检查元数据。');
   return {meta: JSON.parse(match[1]), body: match[2].trimStart(), rawBody: match[2]};
 }
 
@@ -424,7 +424,7 @@ window.addEventListener('beforeunload', event => {
 function storeDraft() {
   if (!fields.slug.reportValidity()) return false;
   if (!editing.title && posts.some(post => post.url === '/posts/' + fields.slug.value + '/')) {
-    notice.textContent = '请为草稿选择一个未使用的文章地址。';
+    notice.textContent = '请为草稿选择一个未使用的博客地址。';
     return false;
   }
   const data = Object.fromEntries(new FormData(form));
@@ -537,10 +537,10 @@ function refreshPreview() {
   } else if (rename && !changes.length) {
     error = '名称没有变化。';
   }
-  const count = [published.length ? published.length + ' 篇仓库文章' : '', local ? local + ' 篇本机草稿' : ''].filter(Boolean).join('和 ');
+  const count = [published.length ? published.length + ' 篇已发布博客' : '', local ? local + ' 篇本机草稿' : ''].filter(Boolean).join('和 ');
   termMessage.classList.toggle('error', Boolean(error));
   termMessage.textContent = error || (operation === 'remove'
-    ? '将从 ' + count + '中移除「' + sourceTerm.value + '」。文章会保留。'
+    ? '将从 ' + count + '中移除「' + sourceTerm.value + '」。博客会保留。'
     : '将更新 ' + count + '，把「' + sourceTerm.value + '」改为「' + target + '」。');
   applyTerm.disabled = Boolean(error);
   applyTerm.classList.toggle('danger', operation === 'remove');
@@ -610,7 +610,7 @@ termForm.onsubmit = event => {
   run(async () => {
     for (const control of termForm.querySelectorAll('select, input')) control.disabled = true;
     termMessage.classList.remove('error');
-    termMessage.textContent = '正在同步文章…';
+    termMessage.textContent = '正在同步博客…';
     try {
       if (files.length) {
         const message = action + label + '：' + source + (operation === 'remove' ? '' : ' → ' + target);
@@ -641,7 +641,7 @@ termForm.onsubmit = event => {
     manager.close();
     $('#filter').value = '';
     filterBy(view, operation === 'remove' ? null : target);
-    notice.textContent = files.length ? '已更新 ' + files.length + ' 篇文章，等待 Pages 构建完成。' : '已更新本机草稿。';
+    notice.textContent = files.length ? '已更新 ' + files.length + ' 篇博客，等待 Pages 构建完成。' : '已更新本机草稿。';
     if (failed) notice.textContent += ' 有 ' + failed + ' 篇本机草稿未能保存，请重新核对。';
   });
 };
@@ -668,7 +668,7 @@ form.onsubmit = event => {
       const {slug, title, date, tags, categories, body} = data;
       const url = '/posts/' + slug + '/';
       if (!editing.title && posts.some(post => post.url === url)) {
-        throw new Error('该地址已存在，请更换文章地址。');
+        throw new Error('该地址已存在，请更换博客地址。');
       }
       const metadata = {...editing, title: title.trim(), draft: false,
         date: editing.date?.startsWith(date) ? editing.date : date + 'T00:00:00+08:00',
@@ -683,7 +683,7 @@ form.onsubmit = event => {
       for (const img of images) {
         if (body.includes('/' + img.path)) files.push({...img, path: 'static/' + img.path});
       }
-      await commit(files, '发布文章：' + title);
+      await commit(files, '发布博客：' + title);
       localStorage.removeItem(drafts + slug);
       posts = posts.filter(post => post.url !== url);
       posts.unshift({...metadata, day: date, url});

@@ -6,7 +6,7 @@
   <meta name="robots" content="noindex">
   <meta name="referrer" content="no-referrer">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://api.github.com; img-src 'self' data:; frame-src 'self'; base-uri 'none'; form-action 'none'">
-  <title>文章管理 · Bejsernia</title>
+  <title>博客管理 · Bejsernia</title>
   <link rel="icon" href="/favicon.ico">
   <link rel="icon" type="image/png" sizes="32x32" href="/icons/peace-32.png">
   <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -22,7 +22,7 @@
   </header>
   <main class="wrap">
     <section id="login">
-      <h1>文章管理</h1>
+      <h1>博客管理</h1>
       <p>使用 GitHub 的细粒度令牌登录。只需授予 <b>Bejsernia.github.io</b> 仓库的 Contents 读写权限。</p>
       <form id="signin">
         <label>GitHub 令牌<input name="token" type="password" required autocomplete="off" placeholder="github_pat_…"></label>
@@ -36,19 +36,19 @@
     <p id="notice" role="status"></p>
     <section id="library" hidden>
       <div class="admin-bar">
-        <h1>文章管理</h1>
+        <h1>博客管理</h1>
         <button id="profile">个人资料</button>
-        <button class="primary" id="new">写文章</button>
+        <button class="primary" id="new">写博客</button>
       </div>
       <div class="library-tools">
-        <div class="views" role="group" aria-label="文章浏览方式">
+        <div class="views" role="group" aria-label="博客浏览方式">
           <button type="button" data-view="timeline" aria-pressed="true">时间线</button>
           <button type="button" data-view="categories" aria-pressed="false">分类</button>
           <button type="button" data-view="tags" aria-pressed="false">标签</button>
         </div>
-        <input type="search" id="filter" aria-label="查找文章" placeholder="搜索标题、分类或标签">
+        <input type="search" id="filter" aria-label="查找博客" placeholder="搜索标题、分类或标签">
       </div>
-      <div id="facets" role="group" aria-label="筛选文章" hidden></div>
+      <div id="facets" role="group" aria-label="筛选博客" hidden></div>
       <div class="summary-bar">
         <p id="summary" role="status"></p>
         <button type="button" id="manage" hidden>管理分类</button>
@@ -64,7 +64,7 @@
       <div id="postFields">
         <label>标题<input name="title" required maxlength="180"></label>
         <div class="fields">
-          <label>文章地址<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-first-post"></label>
+          <label>博客地址<input name="slug" required pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="my-first-post"></label>
           <label>发布日期<input type="date" name="date" required></label>
           <fieldset class="picker" data-field="categories">
             <legend>分类</legend>
@@ -125,8 +125,8 @@
       <label id="mergeField" hidden>合并到<select id="targetTerm"></select></label>
       <p id="termMessage" role="status"></p>
       <details id="affected" open>
-        <summary>受影响的文章</summary>
-        <ul id="affectedPosts" tabindex="0" aria-label="受影响的文章列表"></ul>
+        <summary>受影响的博客</summary>
+        <ul id="affectedPosts" tabindex="0" aria-label="受影响的博客列表"></ul>
       </details>
       <div class="term-actions">
         <button type="button" id="cancelTerm">取消</button>

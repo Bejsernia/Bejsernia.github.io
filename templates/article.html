@@ -13,7 +13,7 @@
   </header>
   {% if post.headings|length > 2 and not '目录' in post.headings|map(attribute=1) and 'table-of-contents' not in post.html %}
     <details class="toc">
-      <summary>{{ t('文章目录','Contents') }}</summary>
+      <summary>{{ t('目录','Contents') }}</summary>
       {% for id,title in post.headings %}<a href="#{{ id }}">{{ title }}</a>{% endfor %}
     </details>
   {% endif %}
@@ -21,15 +21,15 @@
   <div class="terms">{% for tag in post.tags %}<a href="{{ prefix }}/tags/{{ tag|slug }}/">#{{ label(tag) }}</a>{% endfor %}</div>
   <div class="article-actions">
     <a href="{{ prefix }}/fedishare.html#title={{ heading|urlencode }}&amp;url={{ (base ~ prefix ~ post.url)|urlencode }}">Mastodon {{ icon("external") }}</a>
-    <button id="share" hidden>{{ t('分享文章','Share') }}</button>
+    <button id="share" hidden>{{ t('分享博客','Share') }}</button>
   </div>
   {% if related %}
     <section class="related">
-      <h2>{{ t('相关文章','Related posts') }}</h2>
+      <h2>{{ t('相关博客','Related posts') }}</h2>
       {% for item in related %}<a href="{{ prefix }}{{ item.url }}">{{ t(item.title,item.title_en) }} {{ icon("arrow") }}</a>{% endfor %}
     </section>
   {% endif %}
-  <nav class="neighbors" aria-label="{{ t('相邻文章','Adjacent posts') }}">
+  <nav class="neighbors" aria-label="{{ t('上一篇和下一篇','Adjacent posts') }}">
     {% if newer %}<a href="{{ prefix }}{{ newer.url }}"><small>{{ t('上一篇','Previous') }}</small>{{ t(newer.title,newer.title_en) }}</a>{% endif %}
     {% if older %}<a href="{{ prefix }}{{ older.url }}"><small>{{ t('下一篇','Next') }}</small>{{ t(older.title,older.title_en) }}</a>{% endif %}
   </nav>

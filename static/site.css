@@ -35,6 +35,7 @@ body { margin: 0 }
 [hidden] { display: none !important }
 a { color: inherit; text-decoration: none; text-underline-offset: .22em }
 a:hover, button:hover { color: var(--accent) }
+a, button { -webkit-tap-highlight-color: transparent }
 button, input, textarea { font: inherit; color: inherit }
 button { padding: 0; border: 0; background: none; cursor: pointer; transition: transform 100ms var(--ease) }
 button:active:not(:disabled) { transform: scale(.97); transition-duration: 160ms }
@@ -58,11 +59,58 @@ h3 { font-size: 1.2rem }
 .brand { font-size: 1.45rem; font-weight: 760; letter-spacing: -.04em; line-height: 1.2; justify-self: start }
 .brand::after { content: ""; display: inline-block; width: .3em; height: .3em; border-radius: 50%; background: #ef531e; margin-left: .12em }
 .top nav { gap: clamp(1rem, 3vw, 2.7rem); font-weight: 530; font-size: .98rem }
-.top nav a { line-height: 44px; position: relative; color: var(--muted) }
+.top nav a { line-height: 44px; color: var(--muted) }
 .top nav a:hover, .top nav [aria-current] { color: var(--ink) }
 .top nav [aria-current] { font-weight: 650 }
-.top nav a::after { content: ""; position: absolute; bottom: 2px; left: -3px; right: -3px; height: 4px; background: #ef531e; transform: skewX(-26deg) scaleX(0); transform-origin: left; transition: transform 210ms var(--ease) }
-.top nav [aria-current]::after, .top nav a:hover::after { transform: skewX(-26deg) scaleX(1) }
+:is(.top nav a, .views button, .actions-picker button) {
+  position: relative;
+  transition: color 150ms var(--ease), transform 160ms var(--ease);
+}
+:is(.top nav a, .views button, .actions-picker button)::after {
+  content: "";
+  position: absolute;
+  inset: auto -3px 3px;
+  height: 5px;
+  background: #ef531e;
+  clip-path: polygon(0 85%, 14% 34%, 88% 8%, 100% 30%, 85% 68%, 20% 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 240ms var(--ease);
+  pointer-events: none;
+}
+:is(.top nav a, .views button, .actions-picker button):is([aria-current], [aria-pressed="true"])::after {
+  transform: scaleX(1);
+}
+@media (hover: hover) and (pointer: fine) {
+  :is(.top nav a, .views button, .actions-picker button):not([aria-current], [aria-pressed="true"]):hover::after {
+    transform: scaleX(.55);
+  }
+}
+.top nav a:active { transform: translateY(1px) }
+.top nav a:active::after { transform: scaleX(1); transition-duration: 90ms }
+:is(.section-title a, .article-actions button, .link, .comparison button, .foot nav a, #manage, #back, #logout, #profile, #cancelTerm) {
+  position: relative;
+  transition: color 160ms var(--ease), transform 150ms var(--ease);
+}
+:is(.section-title a, .article-actions button, .link, .comparison button, .foot nav a, #manage, #back, #logout, #profile, #cancelTerm)::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 .4em;
+  height: 4px;
+  background: #ef531e;
+  clip-path: polygon(0 88%, 15% 30%, 80% 15%, 100% 45%, 65% 65%, 12% 100%);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 210ms var(--ease);
+  pointer-events: none;
+}
+.section-title a:has(.arrow)::after { right: 1.6em }
+.foot nav a::after { bottom: -.1em }
+:is(.section-title a, .article-actions button, .link, .comparison button, .foot nav a, #manage, #back, #logout, #profile, #cancelTerm):is(:hover, :focus-visible, :active)::after {
+  transform: scaleX(1);
+}
+.section-title a:active::after, .link:active::after { transition-duration: 90ms }
+.section-title a:active .arrow, .link:active .arrow { transform: translateX(6px); transition-duration: 100ms }
 .actions { justify-self: end; gap: .2rem }
 .language { font-size: .9rem; font-weight: 620; border-right: 1px solid var(--line); padding: 0 1rem 0 .6rem; margin-right: .4rem; line-height: 1.5 }
 .icon { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.12rem; border-radius: 50% }
@@ -233,7 +281,6 @@ main { padding-block: clamp(2rem, 4.1vw, 4rem); min-height: 65vh }
 .comparison { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
 .comparison span { font-weight: 650; color: var(--accent) }
 .comparison button { color: var(--accent); min-height: 44px; font-size: .9rem; font-weight: 550 }
-.comparison button:hover { text-decoration: underline }
 .baseline { color: var(--muted); margin-top: -.25rem }
 .score.baseline meter::-webkit-meter-optimum-value { background: #d34c21 }
 .score.baseline meter::-moz-meter-bar { background: #d34c21 }
@@ -251,7 +298,7 @@ main { padding-block: clamp(2rem, 4.1vw, 4rem); min-height: 65vh }
 .row h3 { font-size: 1.08rem; font-weight: 550; letter-spacing: 0 }
 .row h3 a::after { content: ""; position: absolute; inset: 0 }
 .categories { display: flex; gap: .5rem; position: relative }
-.categories a:hover, .foot a:hover { text-decoration: underline }
+.categories a:hover, .foot span a:hover { text-decoration: underline }
 .row-arrow { justify-content: end; min-height: 0 }
 .row:hover h3 a { color: var(--accent) }
 .row-arrow { pointer-events: none }
@@ -351,20 +398,23 @@ dialog p { margin-top: .8rem; color: var(--muted); font-size: .9rem }
 
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto }
-  ::view-transition-old(root) { animation: 280ms var(--ease) both exit-page }
-  ::view-transition-new(root) { animation: 340ms var(--ease) both enter-page }
-  ::view-transition-group(root) { animation-duration: 340ms }
+  .top { view-transition-name: masthead }
+  .top nav [aria-current]::after { view-transition-name: current-section }
+  ::view-transition-group(current-section) { animation-duration: 320ms; animation-timing-function: var(--ease) }
+  ::view-transition { background: var(--paper) }
+  ::view-transition-old(current-section), ::view-transition-old(masthead) { animation: none; opacity: 0 }
+  ::view-transition-new(current-section), ::view-transition-new(masthead) { animation: none }
+  ::view-transition-old(root) { animation: 95ms ease-out both exit-page }
+  ::view-transition-new(root) { animation: 280ms var(--ease) both enter-page }
+  ::view-transition-group(root) { animation-duration: 280ms }
   @keyframes exit-page {
-    to { transform: translateX(-2.5%); opacity: .5 }
+    to { transform: translateY(-4px); opacity: 0 }
   }
   @keyframes enter-page {
-    from { clip-path: polygon(124% 0, 140% 0, 100% 100%, 100% 100%); transform: translateX(2%) }
-    to { clip-path: polygon(0 0, 140% 0, 100% 100%, -24% 100%); transform: none }
+    0%, 34% { transform: translateY(9px); opacity: 0 }
+    to { transform: none; opacity: 1 }
   }
   html { scroll-behavior: smooth }
-  .brand { view-transition-name: wordmark }
-  .print { view-transition-name: tissue }
-  .intro .bio { view-transition-name: biography }
   .plane { animation: align-plane 660ms var(--ease) backwards }
   .he { animation-delay: 0ms; --dx: -7%; --dy: -15% }
   .transcriptome { animation-delay: 85ms; --dx: 8%; --dy: 0% }
@@ -409,4 +459,6 @@ dialog p { margin-top: .8rem; color: var(--muted); font-size: .9rem }
 
   *, *::before, *::after { transition: none !important; animation: none !important }
   button:active:not(:disabled) { transform: none }
+  .top nav a:active { transform: none }
+  a:active .arrow { transform: none }
 }

@@ -10,10 +10,10 @@
 </section>
 <section class="block">
   <div class="section-title">
-    <h2>{{ t('最新文章','Latest posts') }}</h2>
-    <a href="{{ prefix }}/posts/">{{ t('全部文章','All posts') }} {{ icon("arrow") }}</a>
+    <h2>{{ t('最新博客','Latest posts') }}</h2>
+    <a href="{{ prefix }}/posts/">{{ t('全部博客','All posts') }} {{ icon("arrow") }}</a>
   </div>
   {% include "rows.html" %}
-  {% if not posts %}<p class="empty">{{ t('暂无文章。','No posts yet.') }}</p>{% endif %}
+  {% if not posts %}<p class="empty">{{ t('暂无博客。','No posts yet.') }}</p>{% endif %}
 </section>
 {% endblock %}

@@ -180,7 +180,7 @@ def build():
     page("/research/", "research", papers=papers, heading="研究成果", heading_en="Research")
     for paper in papers:
         page(paper["url"], "paper", paper=paper, heading=paper["title"], heading_en=paper["title_en"])
-    page("/posts/", "archive", posts=posts, heading="文章归档", heading_en="Blog archive")
+    page("/posts/", "archive", posts=posts, heading="博客归档", heading_en="Blog archive")
     page("/404.html", "404", heading="页面未找到", heading_en="Page not found")
     page("/fedishare.html", "fedishare", heading="分享到 Mastodon", heading_en="Share on Mastodon")
     for index, post in enumerate(posts):
@@ -206,7 +206,7 @@ def build():
         page(f"/{key}/", "terms", terms=terms, key=key, heading=title,
              heading_en="Tags" if key == "tags" else "Categories")
     for i in range(1, (len(posts) + 4) // 5 + 1):
-        page(f"/page/{i}/", "archive", posts=posts[(i - 1) * 5:i * 5], heading=f"文章 · 第 {i} 页",
+        page(f"/page/{i}/", "archive", posts=posts[(i - 1) * 5:i * 5], heading=f"博客 · 第 {i} 页",
              heading_en=f"Blog · Page {i}")
     fields = ("title", "title_en", "url", "date", "day", "text", "tags", "categories")
     save("search.json", json.dumps([{k: p.get(k) for k in fields} for p in posts], ensure_ascii=False))

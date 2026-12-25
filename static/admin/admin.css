@@ -43,12 +43,7 @@ legend { font-weight: 600; padding: 0 .5rem }
 .views { gap: .4rem }
 .views button { padding: 0 1rem; color: var(--muted); font-weight: 580; position: relative }
 .views button[aria-pressed="true"] { color: var(--ink) }
-.views button::after {
-  content: ""; position: absolute; left: 12%; right: 12%; bottom: 0;
-  height: 3px; background: #ef531e; transform: skewX(-26deg) scaleX(0);
-  transform-origin: left; transition: transform 210ms var(--ease);
-}
-.views button[aria-pressed="true"]::after, .views button:hover::after { transform: skewX(-26deg) scaleX(1) }
+.views button::after, .actions-picker button::after { left: 16%; right: 16% }
 #facets { padding: .65rem 0 1rem; gap: .45rem }
 #facets button, .choices button, .selected button {
   padding: .4rem .7rem;
@@ -66,21 +61,13 @@ legend { font-weight: 600; padding: 0 .5rem }
 #summary { color: var(--muted); font-size: .9rem; margin: .9rem 0 }
 .summary-bar, .term-actions, .actions-picker { display: flex; align-items: center; justify-content: space-between; gap: .6rem }
 #manage { color: var(--accent); font-size: .95rem; font-weight: 600; padding-inline: .4rem }
-#manage:hover { text-decoration: underline }
 #termDialog { width: min(92vw, 500px); max-height: 90dvh; margin: auto; padding: 1.5rem; overflow-y: auto }
 #termDialog h2 { font-size: 1.45rem }
 #termDialog label { margin-block: 1rem }
 #termDialog select { font: inherit; color: inherit; width: 100%; display: block; margin-top: .5rem; padding: .7rem; background: var(--paper); border: 1px solid var(--line); border-radius: var(--radius) }
-.actions-picker { position: relative; isolation: isolate; background: var(--soft); padding: .25rem; border-radius: var(--radius); gap: 0 }
+.actions-picker { gap: 0; border-bottom: 1px solid var(--line) }
 .actions-picker button { flex: 1; font-size: .94rem; transition: color 140ms var(--ease), transform 100ms var(--ease) }
-.actions-picker::before {
-  content: ""; position: absolute; inset: .25rem auto .25rem .25rem;
-  width: calc((100% - .5rem) / 3); z-index: -1; background: var(--ink);
-  transform: skewX(-12deg); transition: translate 230ms var(--ease);
-}
-.actions-picker:has([data-action="merge"][aria-pressed="true"])::before { translate: 100% }
-.actions-picker:has([data-action="remove"][aria-pressed="true"])::before { translate: 200% }
-.actions-picker [aria-pressed="true"] { color: var(--paper) }
+.actions-picker [aria-pressed="true"] { color: var(--ink); font-weight: 650 }
 #termMessage { margin: 1rem 0; font-size: .94rem; line-height: 1.65 }
 #termMessage.error { color: #ad351e }
 [data-theme="dark"] #termMessage.error { color: #ffac9d }

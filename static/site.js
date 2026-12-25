@@ -30,7 +30,7 @@ function search() {
   if (!posts) return;
   const keywords = query.value.toLowerCase().trim().split(/\s+/);
   const found = posts.filter(post => keywords.every(word => post.search.includes(word)));
-  status.textContent = found.length ? t(`共 ${found.length} 条结果`, `${found.length} results`) : t('没有找到文章，请试试其他关键词。', 'No matches. Try a different search.');
+  status.textContent = found.length ? t(`共 ${found.length} 条结果`, `${found.length} results`) : t('没有找到博客，请试试其他关键词。', 'No matches. Try a different search.');
   results.replaceChildren(...found.map(post => {
     const link = document.createElement('a');
     link.href = (en ? '/en' : '') + post.url;
@@ -46,7 +46,7 @@ async function loadPosts() {
   loading = true;
   retry.hidden = true;
   results.setAttribute('aria-busy', 'true');
-  status.textContent = t('正在加载文章…', 'Loading…');
+  status.textContent = t('正在加载博客…', 'Loading…');
   try {
     const responses = await Promise.all(['/search.json', '/research.json'].map(url => fetch(url)));
     if (responses.some(response => !response.ok)) throw new Error();
@@ -58,7 +58,7 @@ async function loadPosts() {
     }
     search();
   } catch {
-    status.textContent = t('文章加载失败，请检查网络连接。', 'Could not load results. Check your connection.');
+    status.textContent = t('博客加载失败，请检查网络连接。', 'Could not load results. Check your connection.');
     retry.hidden = false;
   } finally {
     loading = false;
@@ -119,7 +119,7 @@ if (compare) {
 }
 if (share && (navigator.share || navigator.clipboard)) {
   share.hidden = false;
-  share.textContent = navigator.share ? t('分享文章','Share') : t('复制文章链接','Copy link');
+  share.textContent = navigator.share ? t('分享博客','Share') : t('复制博客链接','Copy link');
   const label = share.textContent;
   share.onclick = async () => {
     share.disabled = true;

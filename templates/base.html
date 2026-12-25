@@ -32,7 +32,7 @@
   <header class="wrap top" id="top">
     <a class="brand" href="{{ prefix }}/">{{ profile.name }}</a>
     <nav aria-label="{{ t('主导航','Main navigation') }}">
-      {% for href,name in [('/', t('首页','Home')),('/research/',t('研究','Research')),('/posts/',t('文章','Blog'))] %}
+      {% for href,name in [('/', t('首页','Home')),('/research/',t('研究','Research')),('/posts/',t('博客','Blog'))] %}
         <a href="{{ prefix }}{{ href }}" {% if url == href or (href != '/' and url.startswith(href)) %}aria-current="page"{% endif %}>{{ name }}</a>
       {% endfor %}
     </nav>
@@ -53,7 +53,7 @@
   <dialog id="search-panel" aria-label="{{ t('搜索','Search') }}">
     <div class="searchbar">
       {{ icon("search") }}
-      <input type="search" aria-label="{{ t('搜索','Search') }}" placeholder="{{ t('搜索论文、文章或标签','Search papers, posts and tags') }}" autocomplete="off">
+      <input type="search" aria-label="{{ t('搜索','Search') }}" placeholder="{{ t('搜索论文、博客或标签','Search papers, posts and tags') }}" autocomplete="off">
       <button class="icon" aria-label="{{ t('关闭搜索','Close search') }}">{{ icon("close") }}</button>
     </div>
     <p role="status"></p>
