@@ -24,7 +24,7 @@ if (tabs.length) {
     const dy = event.changedTouches[0].clientY - start.y;
     start = null;
     if (Math.abs(dx) < Math.max(64, innerWidth * .16) || Math.abs(dx) < Math.abs(dy) * 2) return;
-    const next = tabs[current + Math.sign(dx)];
+    const next = tabs[current + (dx < 0 ? 1 : -1)];
     if (next) location.assign(next.href);
   }, passive);
 }
